@@ -1,0 +1,22 @@
+# File yang tidak perlu di-track
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# File sementara
+*.swp
+*.swo
+*.bak
+
+# File PDF yang diekstrak
+*.txt
+
+# File log
+*.log
+
+# Direktori cache
+.cache/
+
+# File biner
+*.pdf
