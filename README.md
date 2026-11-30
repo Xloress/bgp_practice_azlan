@@ -1,58 +1,59 @@
-# BGP Multi-AS and OSPF Multi-Area Infrastructure Practice
+# Praktikum BGP Multi-AS dan OSPF Multi-Area
 
-This repository contains documentation and configurations for a BGP and OSPF practical project conducted at Polban, focusing on multi-AS and multi-area routing.
-
----
-
-## 📌 Abstract & Project Workflow
-
-This project demonstrates the implementation of **BGP (iBGP/eBGP)** and **OSPF multi-area** routing in a simulated enterprise network environment. The project is divided into:
-
-1. **Design Phase**: Topology design and protocol configuration.
-2. **Implementation Phase**: Configuring routers and switches using Cisco IOS.
-3. **Verification Phase**: Testing connectivity, redundancy, and failover mechanisms.
+Repositori ini berisi dokumentasi dan konfigurasi praktikum BGP (iBGP/eBGP) dan OSPF multi-area yang dilakukan di Polban, dengan fokus pada topologi jaringan enterprise.
 
 ---
 
-## 🔬 Technical Specifications
+## 📌 Abstrak & Alur Proyek
 
-- **Protocols Used**: BGP (iBGP, eBGP), OSPF (Multi-Area)
-- **Devices Involved**: Cisco Routers (R1-R16), Switches (MLS1-MLS8)
-- **Topology**: Multi-AS with four sites (Banjarmasin, Denpasar, Semarang, Bandung)
-- **Key Features**: OSPF virtual links, BGP redistribution, VLAN segmentation
+Proyek ini mengimplementasikan **protokol BGP (iBGP/eBGP)** dan **OSPF multi-area** dalam lingkungan jaringan enterprise yang disimulasikan. Proyek dibagi menjadi tiga tahap:
 
----
-
-## 🗺️ Network Topology
-
-![Network Topology](assets/topology/topologi_jaringan.jpg)
-*Multi-AS topology with OSPF multi-area and BGP peering.*
+1. **Perancangan Topologi**: Merancang struktur jaringan dengan empat lokasi (Banjarmasin, Denpasar, Semarang, Bandung).
+2. **Implementasi Konfigurasi**: Mengonfigurasi router dan switch menggunakan Cisco IOS.
+3. **Verifikasi Hasil**: Melakukan pengujian konektivitas, redundansi, dan mekanisme failover.
 
 ---
 
-## 📂 Repository Structure
+## 🔬 Spesifikasi Teknis
+
+- **Protokol yang Digunakan**: BGP (iBGP, eBGP), OSPF (Multi-Area)
+- **Perangkat yang Terlibat**: Router Cisco (R1-R16), Switch (MLS1-MLS8)
+- **Topologi**: Multi-AS dengan empat lokasi (Banjarmasin AS 65112, Denpasar AS 65111, Semarang AS 65113, Bandung AS 65114)
+- **Fitur Utama**: Virtual Link OSPF, redistribusi BGP, segmentasi VLAN
+
+---
+
+## 🗺️ Diagram Topologi Jaringan
+
+![Topologi Jaringan](assets/topology/topologi_jaringan.jpg)
+*Diagram topologi multi-AS dengan OSPF multi-area dan peering BGP.*
+
+---
+
+## 📂 Struktur Repositori
 
 ```
-├── docs/                  # Official documents (reports, tutorials)
-├── configs/               # Device configurations (routers, switches)
-│   └── konfigurasi_bandung.txt  # Bandung site configurations
-├── assets/                # Images, graphs, and supporting media
-│   ├── topology/          # Topology diagrams
-│   │   └── topologi_jaringan.jpg  # Network topology diagram
-│   └── verification/       # Lab verification proofs
-├── calculations/         # Calculation scripts or simulations (optional)
-├── README.md              # Main repository documentation
-└── LICENSE               # MIT License
+├── docs/                  # Dokumen resmi (laporan praktikum, modul teori)
+│   ├── laporan_infrastruktur.pdf  # Laporan infrastruktur jaringan
+│   └── modul_3_bgp.pdf           # Modul teori BGP
+├── configs/               # File konfigurasi perangkat (router, switch)
+│   └── konfigurasi_bandung.txt  # Konfigurasi router untuk lokasi Bandung
+├── assets/                # Gambar, grafik, dan media pendukung
+│   ├── topology/          # Diagram topologi
+│   │   └── topologi_jaringan.jpg  # Gambar topologi jaringan
+│   └── verification/       # Bukti verifikasi laboratorium
+├── README.md              # Dokumentasi utama repositori
+└── LICENSE               # Lisensi MIT
 ```
 
 ---
 
-## 🛠️ Key Configurations
+## 🛠️ Konfigurasi Utama
 
-### Bandung Site (AS 65114) Configuration
+### Konfigurasi Router R12 (ASBR) di Bandung (AS 65114)
 
 ```
-! Router R12 (ASBR) Configuration
+! Konfigurasi BGP pada Router R12
 router bgp 65114
  neighbor 10.0.19.2 remote-as 65113
  neighbor 10.0.19.2 ebgp-multihop 2
@@ -62,7 +63,7 @@ router bgp 65114
   redistribute ospf 14 match internal external 1 external 2
  exit-address-family
 
-! Router R14 (ABR) Configuration
+! Konfigurasi OSPF pada Router R14 (ABR)
 router ospf 14
  router-id 192.168.0.14
  log-adjacency-changes
@@ -77,12 +78,12 @@ router ospf 14
 
 ---
 
-## 📖 Replication Guide
+## 📖 Panduan Replikasi
 
-To replicate this project:
-1. Set up a Cisco router/switch lab or use a simulator like PNETLab.
-2. Configure the routers and switches according to the provided configurations.
-3. Verify the OSPF adjacency and BGP peering using the following commands:
+Untuk mereplikasi proyek ini:
+1. Siapkan lingkungan laboratorium router/switch atau gunakan simulator seperti PNETLab.
+2. Konfigurasi router dan switch sesuai dengan file konfigurasi yang tersedia.
+3. Verifikasi adjacency OSPF dan peering BGP menggunakan perintah berikut:
    ```
    show ip ospf neighbor
    show ip bgp summary
@@ -90,15 +91,22 @@ To replicate this project:
 
 ---
 
-## 📸 Gallery of Images
+## 📚 Dokumen Pendukung
 
-![Network Topology Diagram](assets/topology/topologi_jaringan.jpg)
-*Multi-AS topology diagram with OSPF multi-area and BGP peering.*
+- **Laporan Infrastruktur Jaringan**: [laporan_infrastruktur.pdf](docs/laporan_infrastruktur.pdf)
+- **Modul Teori BGP**: [modul_3_bgp.pdf](docs/modul_3_bgp.pdf)
 
 ---
 
-## References
+## 📸 Galeri Gambar
 
-- [Cisco OSPF Documentation](https://www.cisco.com/c/en/us/td/docs/ios/ios-xe/iproute_ospf/configuration/xe-3s/iro-xe-3s-book/iro-bgp.html)
-- [BGP Best Practices](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_bgp/configuration/xe-3s/irg-xe-3s-book/irg-bgp.html)
+![Topologi Jaringan](assets/topology/topologi_jaringan.jpg)
+*Diagram topologi jaringan dengan OSPF multi-area dan peering BGP.*
+
+---
+
+## Referensi
+
+- [Dokumentasi OSPF Cisco](https://www.cisco.com/c/en/us/td/docs/ios/ios-xe/iproute_ospf/configuration/xe-3s/iro-xe-3s-book/iro-bgp.html)
+- [Best Practices BGP](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_bgp/configuration/xe-3s/irg-xe-3s-book/irg-bgp.html)
 - [PNETLab Simulation Guide](https://pnetlab.com/)
