@@ -1,0 +1,681 @@
+LAPORAN INFRASTRUKTUR & LAYANAN JARINGAN INTERNET
+BGP, iBGP, DAN eBGP ANTAR-AS
+
+Dosen Pengampu:
+Taufik Irfan, S.ST., M.T.
+M. Soebagja, S.T., M.T.
+
+Oleh:
+Kelompok 2/Kelas 3A
+1. Andrean Noviansyah
+2. Azlan Abdurahman ​
+3. Jihan Nabila Nurhidayat
+4. Keysa Kalam Setiadi
+
+​ 241344004
+​ 241344006
+​241344013
+​ 241344014
+
+PROGRAM STUDI D4 TEKNIK TELEKOMUNIKASI
+JURUSAN TEKNIK ELEKTRO
+POLITEKNIK NEGERI BANDUNG
+2026
+
+​
+​
+
+1.​ Judul dan Identitas
+a)​ Judul Praktikum​
+: BGP, iBGP, dan eBGP ANTAR-AS
+b)​ Nama​ ​
+​
+: -Andrean Noviansyah​
+​
+241344004
+​
+​
+​
+-Azlan Abdurahman​​
+​
+241344006
+​
+​
+​
+​
+-Jihan Nabila Nurhidayat​ ​
+241344013
+​
+​
+​
+​
+-Keysa Kalam Setiadi​
+​
+241344014
+c)​ Kelas​ ​
+​
+: 3A-TNK
+d)​ Kelompok​
+​
+:2
+e)​ Tanggal Pelaksanaan​ : 2026
+2.​ Topologi dan Konfigurasi Perangkat
+- Cabang Denpasar (Andrean Noviansyah)
+a)​ R1
+
+b)​ R2
+
+c)​ R3
+
+d)​ R4
+
+e)​ MLS1
+
+​
+
+​
+
+f)​ MLS2
+
+g)​ PC1
+
+h)​ PC2
+
+- Cabang Banjarmasin (Jihan Nabila)
+a)​ R5
+
+b)​ R6
+
+c)​ R7
+
+d)​ R8
+
+e)​ MLS3
+
+​
+
+​
+
+​
+
+​
+f)​ MLS4
+
+​
+
+​
+
+​
+
+​
+
+g)​ PC3
+
+h)​ PC4
+
+- Cabang Semarang (Keysa Kalam)
+a)​ R9
+
+b)​ R10
+
+c)​ R11
+
+​
+
+​
+
+​
+
+​
+
+d)​ MLS5
+
+​
+
+​
+
+​
+
+​
+
+e)​ PC5
+
+f)​ PC6
+
+- Gedung Pusat Bandung (Azlan Abdurahman)
+a)​ R12
+
+​
+
+​
+
+​
+
+​
+
+​
+
+​
+
+b)​ R13
+
+​
+
+​
+
+​
+
+​
+
+c)​ R14
+
+d)​ R15
+
+e)​ R16
+
+f)​ MLS6
+
+g)​ MLS7
+
+​
+
+​
+
+​
+
+​
+
+h)​ MLS8
+
+i)​ PC7
+
+j)​ PC8
+
+k)​ PC9
+
+l)​ PC10
+
+3.​ Hasil dan Analisis
+1. Apakah seluruh sesi iBGP dan eBGP berhasil terbentuk? Lampirkan output show ip
+bgp summary pada R1, R5, R9, R10, dan R12. Cocokkan jumlah peer serta statusnya
+dengan topologi.
+R1
+
+R5
+
+R9
+
+R10
+
+R12
+
+Analisis
+Berdasarkan hasil show ip bgp summary pada R1, R5, R9, R10, dan R12, seluruh sesi
+iBGP dan eBGP telah berhasil terbentuk dengan status Established karena kolom
+State/PfxRcd pada seluruh neighbor menampilkan angka bilangan bulat yang
+menandakan jumlah prefix diterima. Jumlah peer dan jenis sesinya telah sesuai
+dengan topologi acuan, yakni R1 (AS 65111) dan R5 (AS 65112) masing-masing
+memiliki lima peer (tiga iBGP full mesh via Loopback dan dua eBGP antar-AS, di
+mana nilai 0 pada R3 dan R6 wajar karena berperan sebagai router transit tanpa
+VLAN lokal), R9 (AS 65113) memiliki tiga peer (satu iBGP ke R10 serta dua eBGP
+ke R1 dan R5), R10 (AS 65113) memiliki dua peer (satu iBGP ke R9 dan satu eBGP
+ke R12 tanpa peering BGP ke ISP), serta R12 (AS 65114) memiliki satu peer eBGP
+ke R10 karena wilayah Bandung tidak menggunakan iBGP. Selain itu, catatan 11
+network entries pada setiap router membuktikan bahwa sepuluh prefix VLAN (VLAN
+11–20) beserta satu default route dari R10 telah tersebar merata ke seluruh router
+BGP.
+
+2. Apakah sepuluh prefix VLAN dan default route telah tersedia? Lampirkan BGP
+table serta routing table yang relevan pada R2, R5, R9, R10, dan R12. Identifikasi
+AS-PATH, NEXT_HOP, dan best path menuju VLAN 19.
+Berdasarkan keluaran show ip bgp dan show ip route pada kelima perangkat (R2, R5,
+R9, R10, dan R12), seluruh sepuluh prefix VLAN (192.168.11.0/24 hingga
+192.168.20.0/24) beserta satu default route (0.0.0.0/0) telah berhasil tersedia, valid,
+dan dapat dijangkau pada masing-masing router dengan Gateway of last resort yang
+aktif. Adapun kode r (RIB-failure) yang muncul pada beberapa prefix internal (seperti
+192.168.12.0/24 pada R2, 192.168.13.0/24 dan 192.168.14.0/24 pada R5, 0.0.0.0/0
+pada R9, serta 192.168.15.0/24 dan 192.168.16.0/24 pada R10) bukanlah tanda
+gangguan, melainkan bukti bahwa rute internal dari static route atau OSPF
+(Administrative Distance 1 atau 110) lebih diprioritaskan di tabel routing dibanding
+rute BGP (AD 200).
+Untuk identifikasi rute menuju VLAN 19 (192.168.19.0/24), jalur terbaik (best path,
+ditandai dengan *>) pada masing-masing router adalah sebagai berikut: pada R2, best
+path melalui NEXT_HOP 10.255.0.1 (R1 via iBGP) dengan AS-PATH 65113 65114;
+pada R5, best path dipilih melalui NEXT_HOP 10.0.59.2 (R9 via eBGP) dengan
+AS-PATH 65113 65114 karena panjang AS-PATH-nya lebih pendek dibandingkan
+jalur cadangan lewat R1 (65111 65113 65114); pada R9, best path melewati
+NEXT_HOP 10.255.0.10 (R10 via iBGP) dengan AS-PATH 65114; pada R10, best
+path langsung mengarah ke NEXT_HOP 10.0.101.2 (R12 via eBGP) dengan
+AS-PATH 65114; serta pada R12, prefix tersebut di-redistribusikan langsung dari
+OSPF internal Bandung (berstatus locally originated dengan Weight 32768 dan
+AS-PATH kosong) melalui NEXT_HOP 10.14.0.6 (R14).
+
+R2
+
+R5
+
+R9
+
+R10
+
+R12​
+
+3.Apakah redistribution dan virtual link telah berfungsi? Lampirkan filter prefix,
+route-map, external route OSPF, serta status kedua virtual link pada R14 sesuai target
+praktikum.
+Berdasarkan hasil verifikasi prefix-list, route-map, tabel routing OSPF, serta status
+virtual link, mekanisme redistribution dua arah pada R12 dan virtual link pada R14
+telah berfungsi dengan baik sesuai target praktikum. Konfigurasi ip prefix-list dan
+route-map (OSPF-TO-BGP yang hanya mengizinkan VLAN lokal Bandung 17–20
+melalui filter BANDUNG-VLANS, serta BGP-TO-OSPF yang hanya mengizinkan
+VLAN cabang 11–16 beserta default route melalui filter EXTERNAL-FROM-BGP)
+berhasil menyaring pertukaran rute antarprotokol secara presisi dan mencegah
+terjadinya route feedback. Keberhasilan redistribution ini dibuktikan pada tabel
+routing R13 dan MLS7 yang menerima keenam prefix VLAN eksternal
+(192.168.11.0/24 hingga 192.168.16.0/24) dengan kode O E2 (OSPF External Type 2)
+serta default route 0.0.0.0/0 dengan kode O*E2. Selain itu, keluaran show ip ospf
+virtual-links pada R14 memastikan kedua virtual link melalui Transit Area 1 menuju
+R15 (10.255.0.15) dan R16 (10.255.0.16) berstatus up dengan Adjacency State FULL,
+sehingga area tidak terhubung langsung (Area 2) tetap dapat bertukar rute Inter-Area
+(O IA) dan eksternal dengan Area 0 maupun lokasi lain secara penuh.
+
+​
+
+​
+
+4. Apakah komunikasi internal dan akses internet sesuai kebijakan? Buat matriks hasil
+pengujian PC1-PC10, lalu sertakan bukti PAT dan counter ACL untuk VLAN yang
+diizinkan maupun diblokir.
+Berdasarkan hasil pengujian verifikasi, seluruh PC dari keempat cabang berhasil
+saling berkomunikasi secara internal dengan tingkat keberhasilan 100% (Reply), yang
+membuktikan bahwa integrasi routing eBGP, iBGP, OSPF, dan static route berjalan
+optimal. Untuk kebijakan akses internet pada R10, hasil show ip nat translationscdan
+show access-lists membuktikan bahwa hanya lima VLAN yang diizinkan (VLAN 11,
+13, 15, 19, dan 20) yang ditranslasikan melalui PAT (overload) dan berhasil
+melakukan ping 8.8.8.8. Sementara itu, lima VLAN lainnya (VLAN 12, 14, 16, 17,
+dan 18) tidak diterjemahkan dalam tabel NAT sekaligus berhasil diblokir
+menggunakan ACL-INET-FILTER pada Ethernet0/3 out.
+
+5.​ Apakah Weight dan failover bekerja pada R1? Lampirkan perubahan BGP table serta
+routing table ketika link R1-R9 diputus dan dipulihkan. Catat packet loss serta waktu
+pemulihan pengujian PC1-PC9.
+Berdasarkan hasil pemeriksaan tabel BGP, tabel routing, serta uji ping berkelanjutan
+dari PC1 menuju PC9 (192.168.19.10), pengaturan prioritas jalur (Weight) dan
+mekanisme pengalihan otomatis (failover) pada R1 terbukti bekerja dengan baik. Pada
+kondisi normal, R1 mengutamakan jalur menuju VLAN 19 melalui R9 (10.0.19.2)
+dengan jalur AS 65113 65114 karena diberikan nilai Weight lebih besar (200)
+dibandingkan jalur cadangan melalui R5 (10.0.15.2) yang bernilai Weight 0. Ketika
+koneksi fisik Ethernet0/1 antara R1 dan R9 dimatikan (shutdown), hubungan BGP
+dengan 10.0.19.2 langsung terputus sehingga R1 secara otomatis memindahkan jalur
+utamanya ke rute cadangan melalui R5 (10.0.15.2) melewati jalur AS 65112 65113
+65114. Selama proses perpindahan jalur tersebut berlangsung, komunikasi ping
+sempat terputus sementara dengan kehilangan sebanyak 7 paket (icmp_seq=26 hingga
+icmp_seq=32 mengalami timeout) atau memakan waktu pemulihan sekitar 7 detik
+sebelum konektivitas kembali lancar lewat R5, dan jalur utama otomatis kembali
+mengarah ke R9 setelah interface Ethernet0/1 diaktifkan kembali.
+
+4.​ Analisis Studi Kasus
+a)​ Studi Kasus 1: IBGP ESTABLISHED, PREFIX TIDAK AKTIF
+Sesi iBGP R1-R2 telah Established, tetapi prefix VLAN 19 belum menjadi
+active route pada R2. NEXT_HOP masih menunjuk IP address link antar-AS
+yang tidak reachable dari R2.
+1.​ Perbedaan Status Peering, Valid Path, Best Path, dan Route pada
+RIB
+Pnet : R1 : router bgp 65111 terus no neighbor 10.255.0.2 next-hop-self , R2 : show
+ip bgp sum, show ip bgp 192.168.19.0, show ip route 192.168.19.0 [SS show ip bgp
+sum, show ip bgp 192.168.19.0, show ip route 192.168.19.0 di R2]
+
+-​ Peering Berhasil (Established)
+Merupakan kondisi di mana sesi komunikasi BGP (TCP port 179)
+antara R1 (10.255.0.1) dan R2 (10.255.0.2) telah terbentuk dan kedua
+router dapat bertukar pesan UPDATE. Status ini hanya menjamin
+kesiapan jalur kontrol (control plane), namun belum menjamin rute
+yang diterima layak digunakan untuk meneruskan paket.
+-​ Valid BGP Path (tanda * pada tabel BGP)
+Prefix yang masuk ke tabel BGP dinyatakan valid apabila memenuhi
+kriteria kelayakan BGP, khususnya atribut NEXT_HOP harus dapat
+dijangkau (reachable) melalui tabel routing lokal dan bebas dari
+routing loop (AS-PATH). Pada kasus ini, R1 meneruskan prefix
+192.168.19.0/24 dari eBGP ke R2 tanpa mengubah NEXT_HOP
+
+(10.0.19.2), padahal subnet link antar-AS (10.0.19.0/30) tidak
+dimasukkan ke dalam static route internal Denpasar. Akibatnya, R2
+gagal menjangkau 10.0.19.2 sehingga prefix tidak mendapatkan status
+valid (*).
+-​ Best Path (tanda > pada tabel BGP)
+Dari seluruh valid path (*) untuk satu prefix, algoritma BGP Best
+Path Selection memilih satu jalur terbaik (*>) berdasarkan urutan
+atribut BGP (Weight, Local Preference, AS-PATH, dll.). Hanya rute
+berstatus *> yang diproses lebih lanjut untuk diiklankan ulang atau
+dipasang ke tabel routing.
+-​ Route Terpasang pada RIB (kode B pada show ip route)
+Jalur terbaik (*>) dari tabel BGP diinstal ke dalam Routing
+Information Base (RIB) agar digunakan dalam proses packet
+forwarding. Rute iBGP hanya dapat masuk ke RIB apabila tidak ada
+protokol lain dengan nilai Administrative Distance (AD) yang lebih
+kecil dari AD iBGP (200).
+2.​ Rancangan Perbaikan Tanpa Menambah Static Route VLAN Remote
+Secara bawaan, router perbatasan eBGP (R1) tidak mengubah atribut
+NEXT_HOP saat meneruskan rute dari luar AS ke tetangga iBGP (R2),
+sehingga nilai NEXT_HOP untuk VLAN 19 (192.168.19.0/24) tetap
+menunjuk IP interface eBGP milik R9 (10.0.19.2) atau R5 (10.0.15.2).
+Karena subnet link antar-AS tidak diiklankan ke routing internal
+Denpasar, R2 gagal menjangkau NEXT_HOP tersebut. Perbaikan
+dilakukan dengan mengaktifkan next-hopself pada R1 untuk seluruh
+neighbor iBGP-nya (R2, R3, R4), sehingga R1 mengganti NEXT_HOP
+menjadi IP Loopback0 R1 (10.255.0.1) yang sudah diketahui oleh R2.
+Pnet : R1 : router bgp 65111 terus neighbor 10.255.0.2 next-hop-self terus clear ip bgp *
+soft , R1 : show run | section next-hop-self [SS show run | section next-hop-self di R1]
+
+3.​ Analisis Kondisi RIB-Failure (tanda r>)
+Jika prefix tetap berstatus RIB-failure setelah NEXT_HOP dapat
+dijangkau, data yang wajib diperiksa adalah tabel routing global (show ip
+route) untuk melihat rute lain dengan prefix identik beserta nilai
+Administrative Distance (AD)-nya (misalnya terdapat static route ber-AD
+1 atau rute OSPF ber-AD 110 yang mengalahkan iBGP ber-AD 200).
+Kondisi RIB-failure tetap memungkinkan proses forwarding paket
+berjalan normal apabila rute pemenang di RIB yang mengalahkan BGP
+tersebut mengarah ke next-hop yang aktif dan valid menuju tujuan
+jaringan yang sama.
+
+b)​ Studi Kasus 2: REDISTRIBUTION DAN ROUTE FEEDBACK
+Pada Semarang, R9 dan R10 melakukan redistribution OSPF-BGP dua arah
+tanpa filter. Ketika active route berubah, external route OSPF berisiko masuk
+kembali ke BGP sebagai route lokal.
+1.​ Mekanisme Route Feedback & Dampaknya terhadap AS-PATH serta
+Loop Prevention
+Ketika R9 dan R10 di Semarang (AS 65113) sama-sama melakukan
+redistribusi dua arah antara OSPF 13 dan BGP tanpa filter, prefix VLAN
+eksternal yang dipelajari R9 melalui eBGP (misalnya 192.168.11.0/24 dari
+AS 65111) disuntikkan ke OSPF 13 sebagai rute eksternal O E2 (AD 110).
+R10 menerima rute O E2 tersebut dari OSPF. Apabila jalur eBGP
+langsung pada R10 terganggu atau memiliki preferensi lebih rendah
+sehingga rute O E2 menjadi active route di RIB R10, proses redistribute
+ospf 13 tanpa filter pada R10 akan mengambil rute O E2 tersebut dan
+menyuntikkannya kembali ke BGP. Saat masuk kembali ke BGP melalui
+redistribusi, seluruh riwayat atribut AS_PATH aslinya terhapus dan
+digantikan origin ? (incomplete) milik AS 65113. Akibatnya, mekanisme
+loop prevention bawaan BGP (yang menolak rute bila menemukan ASN
+sendiri dalam AS_PATH) menjadi lumpuh dan memicu routing loop
+antar-AS.
+2.​ Kebijakan Redistribution R9 & R10 (Pemisahan Prefix & Tipe Rute)
+-​ Arah BGP → OSPF 13
+Hanya mengizinkan prefix VLAN remote (VLAN 11–14 dan VLAN
+17–20) serta default route 0.0.0.0/0 masuk ke OSPF 13 agar
+perangkat internal Semarang (R11 dan MLS5) dapat menjangkau
+jaringan luar tanpa membocorkan prefix lokal Semarang.
+
+-​ Arah OSPF 13 → BGP (Pemisahan Internal, External, dan
+Default)
+Dalam kebijakan redistribusi rute dari OSPF ke BGP, hanya Internal
+Route OSPF (O) untuk prefix VLAN lokal Semarang, yakni
+192.168.15.0/24 dan 192.168.16.0/24, yang diizinkan masuk ke BGP
+melalui parameter match route-type internal. Sebaliknya, seluruh
+External Route OSPF (O E1/O E2) diblokir sepenuhnya (deny) guna
+mencegah rute eksternal hasil redistribusi BGP berputar balik ke
+dalam BGP. Selain itu, Default Route (0.0.0.0/0) dilarang untuk
+diredistribusi dari OSPF karena penyebarannya ke BGP hanya boleh
+dibangkitkan secara sah oleh R10.
+3.​ Konfigurasi Perbaikan serta Pengujian Positif dan Negatif
+-​ Konfigurasi Perbaikan pada R9 dan R10
+Untuk mencegah route feedback dan kebocoran alamat infrastruktur
+internal (10.13.x.x/30 dan 10.255.x.x/32), diterapkan penyaringan
+menggunakan ip prefix-list, pembatasan tipe rute match route-type
+internal, serta penandaan route-tag (tag 65113) pada kedua router
+Pnet : SS HASIL CONFIG BARU SESUAI JAWABAN STUKAS 2 DI LANGKAH 2 (R9
+DAN R10)
+
+-​ Pengujian Positif (Prefix yang Diizinkan Lolos di Kedua Arah)
+Pada arah OSPF 13 → BGP, hasil perintah show ip bgp pada R9
+menunjukkan hanya prefix VLAN lokal Semarang (192.168.15.0/24
+dan 192.168.16.0/24) yang terpasang sebagai rute lokal (Next Hop
+0.0.0.0).
+Pnet : show ip bgp pada R9
+
+Pada arah BGP → OSPF 13, hasil perintah show ip route ospf pada
+router internal non-BGP R11 membuktikan seluruh prefix remote
+cabang (192.168.11.0–14.0/24 dan 192.168.17.0–20.0/24) berhasil
+diterima sebagai rute eksternal O E2 serta default route sebagai O*E2.
+Pnet : show ip route ospf pada R11
+
+-​ Pengujian Negatif (Pemblokiran Prefix Terlarang & Pencegahan
+Route Feedback)
+Hasil pemeriksaan show ip bgp 192.168.11.0 pada R10 membuktikan
+bahwa rute eksternal O E2 dari R9 tidak berputar balik ke dalam BGP
+(tidak terdapat entri Next Hop 0.0.0.0 maupun AS_PATH kosong;
+atribut AS_PATH asli 65111 tetap terjaga). Selain itu, pada show ip
+bgp tidak ditemukan kebocoran subnet point-to-point internal
+(10.13.x.x/30) maupun loopback (10.255.x.x/32).
+Pnet : show ip bgp 192.168.11.0 pada R10
+
+Hasil perintah show route-map pada R10 memperlihatkan kebijakan
+penyaringan (deny untuk tag 65113 dan permit khusus route-type
+internal VLAN lokal) telah aktif pada kedua arah redistribusi.
+Pnet : show route-map pada R10
+
+c)​ Studi Kasus 3: CUSTOMIZED WEIGHT PER PREFIX
+Pada konfigurasi dasar, R1 memprioritaskan R9 untuk menuju Bandung. Kini
+perusahaan meminta VLAN 19 menggunakan R5, sedangkan VLAN 20 tetap
+menggunakan R9 selama kedua link tersedia.
+1.​ Rancangan prefix-list, inbound route-map, dan Pengaruh Weight
+Neighbor Global vs Per-Prefix
+-​ Pengaruh Weight Neighbor Global
+Perintah neighbor 10.0.19.2 weight 200 pada konfigurasi dasar berlaku
+secara global untuk seluruh rute yang diterima R1 dari R9, sehingga
+semua prefix Bandung (baik VLAN 19 maupun VLAN 20) otomatis
+memprioritaskan R9. Untuk memisahkan jalur per-prefix (VLAN 19
+lewat R5, VLAN 20 lewat R9), aturan weight 200 tingkat neighbor
+harus dihapus dan digantikan oleh inbound route-map pada
+masing-masing neighbor: rute VLAN 19 dari R5 diberi weight 300
+(lebih tinggi daripada dari R9 yang diberi weight 100), sedangkan rute
+VLAN 20 dari R9 diberi weight 300 (lebih tinggi daripada dari R5
+yang diberi weight 100). Karena atribut Weight (lokal Cisco)
+merupakan parameter urutan pertama dalam pemilihan best path BGP,
+R1 akan memilih R5 untuk VLAN 19 meskipun panjang AS_PATH
+lewat R5 (65112 65113 65114) lebih panjang daripada lewat R9
+(65113 65114).
+-​ Konfigurasi ip prefix-list dan inbound route-map pada R1 (AS
+65111)
+Pnet : SS CONFIG WA
+
+2.​ Penerapan Policy Tanpa Hard Reset dan Perbandingan Parameter
+Sebelum serta Sesudah Perubahan
+Metode Penerapan Tanpa Hard Reset: Perubahan kebijakan inbound
+diterapkan tanpa memutus sesi TCP eBGP menggunakan mekanisme
+Route Refresh / Soft Reconfiguration melalui perintah clear ip bgp
+10.0.15.2 soft in dan clear ip bgp 10.0.19.2 soft in (atau clear ip bgp * soft
+in). Perintah ini meminta kedua neighbor mengirim ulang pesan UPDATE
+BGP secara dinamis sehingga atribut Weight baru langsung terpasang
+tanpa menyebabkan session reset maupun packet loss.
+Pnet : show ip bgp (R1)
+
+Pnet : clear ip bgp * soft in terus show ip bgp (R1)
+
+​
+
+​
+
+TABEL 3x3
+3.​ Analisis Hasil Failover Link eBGP dan Pemulihan Konfigurasi Dasar
+-​ Saat Link R1–R5 (R1 e0/0) Diputus (shutdown)
+Jalur utama VLAN 19 (weight 300 via 10.0.15.2) hilang dan R1
+otomatis melakukan failover mengalihkan trafik VLAN 19 ke jalur
+cadangan lewat R9 (10.0.19.2, weight 100), sementara trafik VLAN
+20 tetap berjalan normal lewat R9 tanpa terganggu (0% packet loss).
+Saat R1 e0/0 diaktifkan kembali (no shutdown), jalur VLAN 19
+otomatis kembali (failback) ke R5.
+
+Pnet : Shutdown Int e0/0 di R1, terus SS show ip bgp di R1, terus no shutdown int e0/0
+-​ Saat Link R1–R9 (R1 e0/1) Diputus (shutdown)
+
+Jalur utama VLAN 20 (weight 300 via 10.0.19.2) hilang dan R1
+otomatis melakukan failover mengalihkan trafik VLAN 20 ke jalur
+cadangan lewat R5 (10.0.15.2, weight 100), sementara trafik VLAN 19
+tetap stabil lewat R5 tanpa terganggu. Saat R1 e0/1 diaktifkan kembali
+(no shutdown), jalur VLAN 20 kembali ke R9.
+
+Pnet : Shutdown Int e0/1 di R1, terus SS show ip bgp di R1, terus no shutdown int e0/1
+-​ Pemulihan ke Konfigurasi Dasar
+Setelah pengujian selesai, kebijakan route-map per-prefix pada R1
+dihapus dan prioritas global neighbor 10.0.19.2 weight 200
+dikembalikan
+Pnet : SS config WA
+
+d)​ Studi Kasus 4: VIRTUAL LINK DAN REACHABILITY BANDUNG
+Setelah Area 1 diubah menjadi stub area, virtual link R14-R15 dan R14-R16
+tidak aktif. VLAN 19-20 kehilangan akses menuju Area 0 dan jaringan di luar
+Bandung.
+1.​ Hubungan Area Transit, Backbone Connectivity, Router ID, dan
+Syarat Virtual Link
+Dalam arsitektur OSPF multi-area, seluruh area non-backbone (seperti
+Area 2 tempat VLAN 19 dan VLAN 20 berada) wajib terhubung ke
+Backbone Area 0 untuk mendistribusikan informasi routing antar-area (O
+IA) dan mencegah routing loop. Karena R15 dan R16 hanya terhubung
+
+secara fisik ke Area 1 dan Area 2, diperlukan virtual link melintasi Area 1
+menuju R14 yang terhubung langsung ke Area 0.
+Syarat mutlak pembentukan virtual link adalah area transit (Area 1) harus
+berupa area normal (non-stub) karena virtual link membutuhkan
+pertukaran ASBR Summary LSA (Type 4) dan External LSA (Type 5)
+melintasi area tersebut. Ketika Area 1 diubah menjadi stub area, LSA
+Type 4 dan Type 5 diblokir sehingga virtual link otomatis mati (down) dan
+Area 2 kehilangan seluruh rute menuju Area 0 serta jaringan di luar
+Bandung. Selain itu, konfigurasi virtual link wajib merujuk pada OSPF
+Router ID kedua ujung ABR (10.255.0.14 pada R14, 10.255.0.15 pada
+R15, dan 10.255.0.16 pada R16), bukan alamat IP antarmuka fisik
+penghubung.
+
+2.​ Perbaikan pada Area Transit serta Kedua Endpoint Virtual Link
+(Tanpa Mengubah Topologi Fisik)
+Perbaikan dilakukan dengan menghapus konfigurasi stub area (no area 1
+stub) pada seluruh router yang tergabung di Area 1 (R14, R15, dan R16)
+agar Area 1 kembali menjadi area transit normal, serta memastikan
+konfigurasi area 1 virtual-link mengarah ke Router ID peer
+masing-masing tanpa menambah kabel fisik
+Pnet : SS CONFIG WA
+
+Setelah perintah di atas diterapkan, hasil verifikasi show ip ospf
+virtual-links pada R14 menunjukkan kedua sesi virtual link (10.255.0.15
+dan 10.255.0.16) kembali berstatus UP dengan neighbor state FULL.
+Pnet : show ip ospf virtual-links pada R14
+
+3.​ Pembuktian Pemulihan VLAN 19–20 serta Peran ABR (R14–R16)
+dan ASBR (R12)
+-​ Peran ABR (Area Border Router) pada R14, R15, dan R16
+Menghubungkan Area 0, Area 1, dan Area 2. R14 berfungsi sebagai
+ABR fisik antara Area 0 dan Area 1, sedangkan R15 serta R16
+menjadi ABR aktif setelah virtual link menghubungkannya secara
+logis ke Area 0. Ketiga ABR membangkitkan Summary LSA (Type 3)
+sehingga subnet VLAN 19–20 (Area 2) dapat bertukar rute Inter-Area
+(O IA) dan saling berkomunikasi dengan VLAN 17–18 (Area 0).
+-​ Peran ASBR (Autonomous System Boundary Router) pada R12
+Berada di perbatasan antara domain OSPF 14 (AS 65114) dan eBGP
+(AS 65113). R12 menyuntikkan rute eksternal dari BGP (prefix
+cabang Denpasar, Banjarmasin, Semarang, serta default route
+internet) ke dalam domain OSPF 14 sebagai External LSA (Type 5 / O
+E2) yang diteruskan melewati virtual link menuju Area 2, sekaligus
+mengiklankan prefix VLAN 17–20 Bandung ke BGP.
+-​ Hasil Pembuktian Pemulihan Konektivitas
+Pnet : show ip route ospf pada MLS7
+
+Hasil show ip route ospf membuktikan Area 2 kembali menerima rute
+Inter-Area O IA menuju VLAN 17 (192.168.17.0/24) dan VLAN 18
+(192.168.18.0/24), serta rute eksternal O E2 (192.168.11.0–16.0/24)
+dan O*E2 (0.0.0.0/0) hasil redistribusi R12.
+Pnet : Ping dari PC 9 ke vlan 17,18,11, internet
+
+Pnet : Ping dari PC 10 ke vlan 17,18,11, internet
+
+Pengujian ping dari PC9 (192.168.19.10) dan PC10 (192.168.20.10)
+menuju PC7 (192.168.17.10), PC8 (192.168.18.10), PC cabang luar
+(192.168.11.10), serta tujuan internet (8.8.8.8) seluruhnya berhasil
+(Reply, 0% packet loss).
+e)​ Studi Kasus 5: PAT DAN KONTROL AKSES INTERNET
+Pada R10, administrator hanya memasukkan VLAN 11, 13, 15, 19, dan 20 ke
+ACL pemilih PAT. la menyimpulkan bahwa lima VLAN lainnya pasti diblokir
+ke internet.
+1.​ Evaluasi Kesimpulan Administrator (ACL NAT vs ACL Packet
+Filter)
+Kesimpulan administrator bahwa lima VLAN lainnya otomatis terblokir
+ke internet hanya karena tidak dimasukkan ke ACL pemilih PAT adalah
+keliru. ACL yang dipanggil pada perintah ip nat inside source list ... hanya
+bertugas memilih paket mana yang alamat sumber privatnya
+ditranslasikan (PAT) menjadi IP publik interface luar (e0/3). Paket dari
+VLAN yang tidak masuk daftar NAT (VLAN 12, 14, 16, 17, 18) tidak
+dibuang oleh router, melainkan tetap diteruskan (forwarded) keluar
+menuju gateway ISP menggunakan IP sumber privat aslinya. Hal ini
+menyebabkan kebocoran trafik privat ke jaringan luar dan baru gagal
+karena ketiadaan rute balik (return route). Untuk benar-benar memblokir
+akses internet sejak dari R10, administrator wajib menerapkan ACL
+Packet Filter (ip access-group) pada interface keluar internet (e0/3 out).
+2.​ Rancangan Konfigurasi Pembatasan Sesuai Tabel 18 & Perlindungan
+Komunikasi Internal/Routing
+Pembatasan dirancang menggunakan dua ACL terpisah pada R10, yaitu
+ACL-NAT-ALLOWED untuk menyeleksi translasi PAT dan
+ACL-INET-FILTER (Extended ACL) yang dipasang pada antarmuka e0/3
+arah out.
+Pnet : MASUKIN CONFIG LANGKAH 2 STUKAS 5
+
+Penempatan filter khusus pada e0/3 out menjamin bahwa seluruh lalu
+lintas internal antar-VLAN/antar-cabang (termasuk VLAN 12, 14, 16, 17,
+18) serta paket kontrol OSPF 13 pada antarmuka internal (e0/0, e0/1) dan
+eBGP menuju R12 (e0/2) tetap melintas bebas tanpa tersentuh
+penyaringan. Baris permit ip any any di bagian akhir ACL-INET-FILTER
+juga memastikan trafik DHCP dari antarmuka e0/3 milik R10 sendiri
+menuju ISP tetap dapat berjalan.
+3.​ Perbedaan Bukti Pengujian (ACL Deny, Kegagalan NAT, dan
+Ketiadaan Return Route) serta Hasil Uji Seluruh PC & Counter
+-​ ACL Deny (Packet Filter)
+R10 langsung membuang paket sebelum keluar melalui antarmuka
+Ethernet0/3 menuju internet dan mengirimkan balasan ICMP type:3,
+code:13, Communication administratively prohibited pada konsol
+VPCS (atau tanda !A pada Cisco IOS) ke PC pengirim. Pada R10,
+penghitung kecocokan (match counter) baris deny pada show
+access-lists bertambah, serta tidak terbentuk entri pada tabel NAT.
+-​ Kegagalan NAT (Tanpa Packet Filter)
+Paket tetap diteruskan keluar R10 menuju gateway ISP menggunakan
+alamat IP sumber privat aslinya (192.168.x.x) tanpa proses translasi.
+Pada konsol VPCS, PC hanya mengalami timeout (tanpa pesan
+unreachable dari R10), sedangkan pada R10 tidak tercatat entri
+translasi aktif di show ip nat translations (disertai bertambahnya nilai
+misses pada show ip nat statistics).
+-​ Ketiadaan Return Route
+
+Paket berhasil keluar dari R10 dengan entri translasi PAT yang
+tercatat normal pada show ip nat translations dan mencapai jaringan
+luar, tetapi jaringan luar tidak memiliki rute balik menuju subnet
+privat pengirim. Pada pengamatan packet capture (Wireshark) di sisi
+luar terlihat paket ICMP Echo Request masuk tanpa diikuti balasan
+ICMP Echo Reply yang kembali, sehingga PC tetap mengalami
+timeout.
+-​ Hasil Pengujian Seluruh PC (PC1–PC10) dan Verifikasi Counter
+pada R10
+Pnet : Ping ke internet (PC1, PC3, PC5, PC9, PC10 )
+
+Seluruh pengujian ping 8.8.8.8 menghasilkan status Reply (0% packet
+loss), membuktikan rute default dan translasi PAT berjalan normal.
+Pnet : Ping ke internet (PC2, PC4, PC6, PC7, PC8)
+Pnet : Ping dari pc2 ke pc7
+
+Pengujian ping 8.8.8.8 dari kelima PC menghasilkan pesan ICMP
+type:3, code:13, Communication administratively prohibited dari
+R10, sedangkan pengujian internal seperti PC2 (192.168.12.10) ke
+PC7 (192.168.17.10) tetap berhasil Reply.
+Pnet : show access-lists pada R10
+
+Pnet : show ip nat translations dan show ip nat statistics pada R10
+
+Output show access-lists menunjukkan peningkatan match counter
+baik pada aturan permit maupun deny di ACL-INET-FILTER,
+sementara show ip nat translations dan show ip nat statistics
+membuktikan hanya kelima subnet yang diizinkan yang memiliki
+entri translasi PAT aktif.
+5.​ Kesimpulan
+6.​ Referensi
+​ . Irfan dan M. S. Budiana, Modul 3: BGP, iBGP, dan eBGP Antar-AS. Bandung:
+T
+Program Studi Teknik Telekomunikasi, Politeknik Negeri Bandung, 2026.
+
+7.​ Prompt AI (Opsional)
+
+
