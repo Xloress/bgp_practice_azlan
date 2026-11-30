@@ -1,0 +1,126 @@
+# Konfigurasi BGP dan OSPF untuk Gedung Pusat Bandung (AS 65114)
+
+Berikut adalah konfigurasi yang digunakan untuk **Gedung Pusat Bandung (AS 65114)** berdasarkan laporan praktikum:
+
+## Router R12 (ASBR)
+
+### Konfigurasi BGP
+```
+router bgp 65114
+  neighbor 10.0.19.2 remote-as 65113
+  neighbor 10.0.19.2 ebgp-multihop 2
+  neighbor 10.0.19.2 update-source Loopback0
+  address-family ipv4
+    neighbor 10.0.19.2 activate
+    neighbor 10.0.19.2 send-community
+    redistribute ospf 14 match internal external 1 external 2
+    redistribute ospf 14 filter-prefix
+  exit-address-family
+```
+
+### Konfigurasi OSPF
+```
+router ospf 14
+  router-id 10.255.0.12
+  log-adjacency-changes
+  
+  network 192.168.17.0 0.0.0.255 area 0
+  network 192.168.18.0 0.0.0.255 area 0
+  network 10.0.0.0 0.255.255.255 area 0
+  
+  area 1 virtual-link 10.255.0.15
+  area 1 virtual-link 10.255.0.16
+  
+  area 2 stub no-summary
+  network 192.168.19.0 0.0.0.255 area 2
+  network 192.168.20.0 0.0.0.255 area 2
+```
+
+## Router R13
+
+### Konfigurasi OSPF
+```
+router ospf 14
+  router-id 10.255.0.13
+  log-adjacency-changes
+  
+  network 192.168.17.0 0.0.0.255 area 0
+  network 10.0.0.0 0.255.255.255 area 0
+```
+
+## Router R14 (ABR)
+
+### Konfigurasi OSPF
+```
+router ospf 14
+  router-id 10.255.0.14
+  log-adjacency-changes
+  
+  network 192.168.17.0 0.0.0.255 area 0
+  network 192.168.18.0 0.0.0.255 area 0
+  network 10.0.0.0 0.255.255.255 area 0
+  
+  area 1 virtual-link 10.255.0.15
+  area 1 virtual-link 10.255.0.16
+  
+  area 2 stub no-summary
+  network 192.168.19.0 0.0.0.255 area 2
+  network 192.168.20.0 0.0.0.255 area 2
+```
+
+## Router R15 (ABR)
+
+### Konfigurasi OSPF
+```
+router ospf 14
+  router-id 10.255.0.15
+  log-adjacency-changes
+  
+  network 192.168.18.0 0.0.0.255 area 1
+  network 192.168.19.0 0.0.0.255 area 2
+  network 10.0.0.0 0.255.255.255 area 1
+```
+
+## Router R16 (ABR)
+
+### Konfigurasi OSPF
+```
+router ospf 14
+  router-id 10.255.0.16
+  log-adjacency-changes
+  
+  network 192.168.18.0 0.0.0.255 area 1
+  network 192.168.20.0 0.0.0.255 area 2
+  network 10.0.0.0 0.255.255.255 area 1
+```
+
+## Catatan Penting
+- **Virtual Link**: Area 1 digunakan sebagai area transit untuk menghubungkan Area 2 ke Area 0.
+- **Redistribusi**: R12 melakukan redistribusi antara BGP dan OSPF dengan filter prefix.
+- **Perbaikan Stub Area**: Area 1 tidak boleh menjadi stub area jika virtual link harus berfungsi.
+
+
+### Konfigurasi Tambahan (Perbaikan Stub Area)
+```
+! Perbaikan stub area pada Area 1
+no area 1 stub
+```
+
+### Konfigurasi Weight BGP (R1)
+```
+! Konfigurasi weight untuk mempengaruhi best path
+ip prefix-list VLAN19 permit 192.168.19.0/24
+ip prefix-list VLAN20 permit 192.168.20.0/24
+
+route-map SET_WEIGHT_VLAN19 permit 10
+ match ip address prefix-list VLAN19
+ set weight 300
+
+route-map SET_WEIGHT_VLAN20 permit 10
+ match ip address prefix-list VLAN20
+ set weight 300
+
+router bgp 65111
+ neighbor 10.0.15.2 route-map SET_WEIGHT_VLAN19 in
+ neighbor 10.0.19.2 route-map SET_WEIGHT_VLAN20 in
+```
