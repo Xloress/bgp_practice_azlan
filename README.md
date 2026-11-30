@@ -1,51 +1,104 @@
-# BGP Practice Repository
+# BGP Multi-AS and OSPF Multi-Area Infrastructure Practice
 
-Repositori ini berisi dokumentasi dan konfigurasi praktikum BGP yang telah saya lakukan.
+This repository contains documentation and configurations for a BGP and OSPF practical project conducted at Polban, focusing on multi-AS and multi-area routing.
 
-## Struktur
-- **configs/** : File konfigurasi BGP (iBGP, eBGP, OSPF)
-- **theory/** : File teori, topologi, dan analisis
+---
 
-## Topologi Jaringan
-Diagram ini menggambarkan **multi-AS WAN topology** yang menghubungkan empat lokasi:
+## 📌 Abstract & Project Workflow
 
-1. **Cabang Banjarmasin (AS 65112)**
-   - Menggunakan **OSPF Domain 12, Area 0**
-   - **iBGP full mesh** di antara router **R5, R6, R7, R8**
+This project demonstrates the implementation of **BGP (iBGP/eBGP)** and **OSPF multi-area** routing in a simulated enterprise network environment. The project is divided into:
 
-2. **Cabang Denpasar (AS 65111)**
-   - Menggunakan **routing statis**
-   - **iBGP full mesh** di antara router **R1, R2, R3, R4**
+1. **Design Phase**: Topology design and protocol configuration.
+2. **Implementation Phase**: Configuring routers and switches using Cisco IOS.
+3. **Verification Phase**: Testing connectivity, redundancy, and failover mechanisms.
 
-3. **Cabang Semarang (AS 65113)**
-   - Menggunakan **OSPF Domain 13, Area 0**
-   - **iBGP** hanya antara **R9 dan R10**
+---
 
-4. **Gedung Pusat Bandung (AS 65114)**
-   - Menggunakan **OSPF Domain 14** dengan **Area 0, 1, dan 2**
-   - **Virtual Link** antara **R14↔R15/R16**
-   - **Tidak memiliki iBGP peering**
+## 🔬 Technical Specifications
 
-## Peering dan Routing
-- **eBGP (merah)**: Terhubung antar AS melalui **R1–R5, R1–R9, R5–R9, dan R10–R12**
-- **Static Default Route**: **R10 → Internet (0.0.0.0/0)** melalui gateway ISP
-- **VLANs**: VLAN 11–20 dengan **PC dan MLS switches**
-- **ASBR (R12 di Bandung)**: Melakukan **BGP→OSPF redistribution dengan prefix filtering**
+- **Protocols Used**: BGP (iBGP, eBGP), OSPF (Multi-Area)
+- **Devices Involved**: Cisco Routers (R1-R16), Switches (MLS1-MLS8)
+- **Topology**: Multi-AS with four sites (Banjarmasin, Denpasar, Semarang, Bandung)
+- **Key Features**: OSPF virtual links, BGP redistribution, VLAN segmentation
 
-## Legenda
-- **Static Route**: Garis putus-putus orange
-- **OSPF**: Garis putus-putus hijau
-- **iBGP**: Garis ungu
-- **eBGP**: Garis merah
-- **Static Default**: Garis orange
-- **Physical Link**: Garis hitam
+---
 
-## Gambar Topologi
-![Topologi Jaringan](topologi_jaringan.jpg)
+## 🗺️ Network Topology
 
-## File yang Tersedia
-- **theory/laporan_infrastruktur.txt**: Laporan infrastruktur jaringan Internet
-- **theory/modul_3_bgp.txt**: Modul teori BGP
+![Network Topology](assets/topology/topologi_jaringan.jpg)
+*Multi-AS topology with OSPF multi-area and BGP peering.*
 
-## Lisensi
-MIT License
+---
+
+## 📂 Repository Structure
+
+```
+├── docs/                  # Official documents (reports, tutorials)
+├── configs/               # Device configurations (routers, switches)
+│   └── konfigurasi_bandung.txt  # Bandung site configurations
+├── assets/                # Images, graphs, and supporting media
+│   ├── topology/          # Topology diagrams
+│   │   └── topologi_jaringan.jpg  # Network topology diagram
+│   └── verification/       # Lab verification proofs
+├── calculations/         # Calculation scripts or simulations (optional)
+├── README.md              # Main repository documentation
+└── LICENSE               # MIT License
+```
+
+---
+
+## 🛠️ Key Configurations
+
+### Bandung Site (AS 65114) Configuration
+
+```
+! Router R12 (ASBR) Configuration
+router bgp 65114
+ neighbor 10.0.19.2 remote-as 65113
+ neighbor 10.0.19.2 ebgp-multihop 2
+ neighbor 10.0.19.2 update-source Loopback0
+ address-family ipv4
+  neighbor 10.0.19.2 activate
+  redistribute ospf 14 match internal external 1 external 2
+ exit-address-family
+
+! Router R14 (ABR) Configuration
+router ospf 14
+ router-id 192.168.0.14
+ log-adjacency-changes
+ network 192.168.17.0 0.0.0.255 area 0
+ network 192.168.18.0 0.0.0.255 area 0
+ area 1 virtual-link 10.255.0.15
+ area 1 virtual-link 10.255.0.16
+ area 2 stub no-summary
+ network 192.168.19.0 0.0.0.255 area 2
+ network 192.168.20.0 0.0.0.255 area 2
+```
+
+---
+
+## 📖 Replication Guide
+
+To replicate this project:
+1. Set up a Cisco router/switch lab or use a simulator like PNETLab.
+2. Configure the routers and switches according to the provided configurations.
+3. Verify the OSPF adjacency and BGP peering using the following commands:
+   ```
+   show ip ospf neighbor
+   show ip bgp summary
+   ```
+
+---
+
+## 📸 Gallery of Images
+
+![Network Topology Diagram](assets/topology/topologi_jaringan.jpg)
+*Multi-AS topology diagram with OSPF multi-area and BGP peering.*
+
+---
+
+## References
+
+- [Cisco OSPF Documentation](https://www.cisco.com/c/en/us/td/docs/ios/ios-xe/iproute_ospf/configuration/xe-3s/iro-xe-3s-book/iro-bgp.html)
+- [BGP Best Practices](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_bgp/configuration/xe-3s/irg-xe-3s-book/irg-bgp.html)
+- [PNETLab Simulation Guide](https://pnetlab.com/)
