@@ -1,0 +1,35 @@
+! Perangkat: R11 | Lokasi: Cabang Semarang | AS: 65113
+enable
+configure terminal
+hostname R11
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+logging synchronous
+line vty 0 4
+login local
+transport input ssh
+exit
+interface Loopback0
+ip address 10.255.0.11 255.255.255.255
+ip ospf 13 area 0
+interface Ethernet0/0
+ip address 10.13.0.6 255.255.255.252
+ip ospf 13 area 0
+no shutdown
+interface Ethernet0/1
+ip address 10.13.0.10 255.255.255.252
+ip ospf 13 area 0
+no shutdown
+interface Ethernet0/2
+ip address 10.13.1.1 255.255.255.252
+ip ospf 13 area 0
+no shutdown
+exit
+router ospf 13
+router-id 10.255.0.11
+end
+write memory
