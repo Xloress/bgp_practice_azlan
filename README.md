@@ -1,4 +1,4 @@
-# Praktikum BGP, iBGP & eBGP Antar-AS — Gedung Pusat Bandung (AS 65114)
+# Multi-AS BGP & OSPF Network Infrastructure — Gedung Pusat Bandung (AS 65114)
 
 [![BGP](https://img.shields.io/badge/BGP-iBGP%20%2F%20eBGP-1f6feb)](https://www.rfc-editor.org/rfc/rfc4271)
 [![OSPF](https://img.shields.io/badge/OSPF-Multi--Area-2ea043)]()
@@ -8,13 +8,13 @@
 [![Docs](https://img.shields.io/badge/Dokumen-PDF-red)]()
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-Dokumentasi dan konfigurasi praktikum **BGP / iBGP / eBGP antar-AS** dan **OSPF
+Referensi implementasi dan konfigurasi **BGP / iBGP / eBGP antar-AS** serta **OSPF
 multi-area** pada topologi jaringan empat lokasi Politeknik Negeri Bandung.
 Repositori ini memuat bagian **Gedung Pusat Bandung (AS 65114)** secara lengkap —
-konfigurasi verbatim seluruh perangkat, laporan praktikum, modul teori, dan bukti
+konfigurasi verbatim seluruh perangkat, laporan teknis, modul teori, dan bukti
 verifikasi laboratorium.
 
-Praktikum ini disusun oleh **Kelompok 2 / Kelas 3A-TNK** — Andrean Noviansyah
+Proyek ini dirancang dan didokumentasikan oleh **Kelompok 2 / Kelas 3A-TNK** — Andrean Noviansyah
 (241344004), **Azlan Abdurahman (241344006)**, Jihan Nabila Nurhidayat (241344013),
 dan Keysa Kalam Setiadi (241344014) — di bawah bimbingan:
 * **Taufik Irfan, S.ST., M.T**
@@ -27,7 +27,7 @@ Penanggung jawab wilayah Bandung: **Azlan Abdurahman (241344006)**.
 
 ## 📌 Abstrak & Alur Proyek
 
-Praktikum membangun jaringan enterprise multi-AS di PNETLab: empat lokasi
+Proyek ini membangun jaringan enterprise multi-AS di PNETLab: empat lokasi
 (Banjarmasin AS 65112, Denpasar AS 65111, Semarang AS 65113, Bandung AS 65114)
 yang saling bertukar prefix VLAN melalui eBGP, dengan distribusi rute internal
 memakai OSPF multi-area. Setiap lokasi menanggung sepuluh segmen VLAN dari
@@ -209,8 +209,8 @@ Pastikan Git, Python 3.8+, dan emulator jaringan sudah terpasang:
 
 ```bash
 # Clone repositori
-git clone git@github.com:Xloress/bgp_practice_azlan.git
-cd bgp_practice_azlan
+git clone git@github.com:Xloress/multi-as-bgp-ospf-network.git
+cd multi-as-bgp-ospf-network
 
 # Prasyarat skrip verifikasi (hanya modul standar Python)
 python3 --version
