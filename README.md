@@ -1,13 +1,27 @@
 # Praktikum BGP, iBGP & eBGP Antar-AS — Gedung Pusat Bandung (AS 65114)
 
+[![BGP](https://img.shields.io/badge/BGP-iBGP%20%2F%20eBGP-1f6feb)](https://www.rfc-editor.org/rfc/rfc4271)
+[![OSPF](https://img.shields.io/badge/OSPF-Multi--Area-2ea043)]()
+[![Cisco](https://img.shields.io/badge/Cisco-IOS%20%2F%20IOU-1BA0D7?logo=cisco&logoColor=white)]()
+[![PNETLab](https://img.shields.io/badge/Lab-PNETLab-orange)]()
+[![Autonomous System](https://img.shields.io/badge/AS-65114-blueviolet)]()
+[![Docs](https://img.shields.io/badge/Dokumen-PDF-red)]()
+[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+
 Dokumentasi dan konfigurasi praktikum **BGP / iBGP / eBGP antar-AS** dan **OSPF
 multi-area** pada topologi jaringan empat lokasi Politeknik Negeri Bandung.
 Repositori ini memuat bagian **Gedung Pusat Bandung (AS 65114)** secara lengkap —
 konfigurasi verbatim seluruh perangkat, laporan praktikum, modul teori, dan bukti
 verifikasi laboratorium.
 
-Penanggung jawab wilayah Bandung: **Azlan Abdurahman (241344006)** — Kelompok 2 /
-3A-TNK, Prodi D4 Teknik Telekomunikasi, Jurusan Teknik Elektro, Polban 2026.
+Praktikum ini disusun oleh **Kelompok 2 / Kelas 3A-TNK** — Andrean Noviansyah
+(241344004), **Azlan Abdurahman (241344006)**, Jihan Nabila Nurhidayat (241344013),
+dan Keysa Kalam Setiadi (241344014) — di bawah bimbingan:
+* **Taufik Irfan, S.ST., M.T**
+* **M. Soebagja, S.T., M.T**
+* *Program Studi D4 Teknik Telekomunikasi, Jurusan Teknik Elektro, Politeknik Negeri Bandung (POLBAN)*.
+
+Penanggung jawab wilayah Bandung: **Azlan Abdurahman (241344006)**.
 
 ---
 
@@ -37,18 +51,17 @@ Alur kerja:
 
 ## 🔬 Spesifikasi Teknis
 
-- **Protokol**: eBGP antar-AS, OSPF multi-area (process 14), redistribusi dua arah
-  dengan penyaringan prefix-list + route-map, virtual-link OSPF.
-- **Perangkat Bandung**: R12 (ASBR), R13, R14 (ABR), R15, R16 (ABR), MLS6–MLS8
-  (L3 switch), PC7–PC10 (VPCS).
-- **Nomor AS**: 65114 (Bandung) ↔ 65113 (Semarang).
-- **Area OSPF**: area 0 (backbone: R12, R13, R14, MLS6), transit area 1
-  (R14–R15–R16), area 2 (R15, R16, MLS7, MLS8).
-- **Segmen pengguna**: VLAN 17 & 18 (MLS6), VLAN 19 (MLS7), VLAN 20 (MLS8).
-- **Kebijakan rute**: `BANDUNG-VLANS` (VLAN 17–20) keluar OSPF→BGP;
-  `EXTERNAL-FROM-BGP` (default + VLAN 11–16) masuk BGP→OSPF; `BGP-ALLOWED`
-  membatasi prefix yang diterima/diiklankan ke R10.
-- **Platform**: Cisco IOS / IOU pada PNETLab, VPCS untuk host.
+| Parameter | Nilai |
+|:---|:---|
+| Protokol routing | eBGP antar-AS + OSPF multi-area (process 14) |
+| Kebijakan rute | Redistribusi dua arah dengan `prefix-list` + `route-map` |
+| Nomor AS | 65114 (Bandung) ↔ 65113 (Semarang) |
+| Area OSPF | Area 0 backbone, transit area 1 (R14–R15–R16), area 2 |
+| Virtual-link | 2 sesi dari R14 ke 10.255.0.15 dan 10.255.0.16 |
+| Perangkat | R12 (ASBR), R13, R14/R15/R16 (ABR), MLS6–MLS8 (L3 switch), PC7–PC10 |
+| Segmen pengguna | VLAN 17 & 18 (MLS6), VLAN 19 (MLS7), VLAN 20 (MLS8) |
+| Alamat eBGP | `10.0.101.2/30` (R12) ↔ `10.0.101.1/30` (R10) |
+| Platform | Cisco IOS / IOU pada PNETLab, VPCS untuk host |
 
 ---
 
@@ -167,15 +180,15 @@ pengalamatan di [`configs/README.md`](configs/README.md).
 
 ## ✅ Verifikasi Laboratorium
 
-| Objek uji | Perintah | Hasil |
-|---|---|---|
-| Sesi BGP | `show ip bgp summary` (R12) | 1 neighbor eBGP `10.0.101.1` **Established**, 7 prefix diterima (default + VLAN 11–16) |
-| Tabel BGP | `show ip bgp` (R12) | 11 entri: VLAN 17–20 locally originated (Weight 32768), VLAN 11–16 + default via AS-PATH 65113 |
-| Redistribusi | `show ip route ospf` (R13, MLS7) | VLAN 11–16 masuk sebagai `O E2`, default `O*E2` |
-| Virtual-link | `show ip ospf virtual-links` (R14) | Dua virtual-link **up**, adjacency **FULL** |
-| OSPF | `show ip ospf neighbor` | Adjacency FULL pada area 0, 1, dan 2 |
-| Kebijakan internet | `show ip nat translations`, `show access-lists` (R10) | Dari empat VLAN Bandung, VLAN 19 & 20 ditranslasikan PAT; VLAN 17 & 18 diblokir `ACL-INET-FILTER` |
-| Konektivitas | `ping` antar PC1–PC10 | 100% reply antar VLAN seluruh cabang |
+| Perangkat | Perintah verifikasi | Hasil |
+|:---|:---|:---|
+| R12 (ASBR) | `show ip bgp summary` | 1 neighbor eBGP `10.0.101.1` **Established**, 7 prefix diterima (default + VLAN 11–16) |
+| R12 (ASBR) | `show ip bgp` | 11 entri: VLAN 17–20 locally originated (Weight 32768), VLAN 11–16 + default via AS-PATH 65113 |
+| R13, MLS7 | `show ip route ospf` | VLAN 11–16 masuk sebagai `O E2`, default `O*E2` |
+| R14 | `show ip ospf virtual-links` | Dua virtual-link **up**, adjacency **FULL** |
+| R12–R16 | `show ip ospf neighbor` | Adjacency FULL pada area 0, 1, dan 2 |
+| R10 | `show ip nat translations`, `show access-lists` | Dari empat VLAN Bandung, VLAN 19 & 20 ditranslasikan PAT; VLAN 17 & 18 diblokir `ACL-INET-FILTER` |
+| PC1–PC10 | `ping` antar-VLAN | 100% reply di seluruh cabang |
 
 Bukti tangkapan layar tersedia di [`assets/verification/`](assets/verification/):
 
@@ -190,27 +203,72 @@ kebijakan NAT/ACL internet dipusatkan di R10, bukan di perangkat Bandung.
 
 ---
 
-## 📖 Panduan Replikasi
+## 🛠️ Panduan Instalasi dan Menjalankan Ulang
 
-1. **Siapkan topologi** di PNETLab: 5 router IOS, 3 L3 switch, 4 VPCS, dan satu
-   link menuju R10 (AS 65113).
-2. **Terapkan konfigurasi** berurutan: interface → OSPF → prefix-list/route-map →
-   BGP → SVI VLAN. Berkas siap tempel ada di `configs/`.
-   - R12 lebih dulu (ASBR), lalu R13/R14, kemudian R15/R16, terakhir MLS6–MLS8.
-   - Virtual-link baru terbentuk setelah kedua ujung area 1 mencapai adjacency FULL.
-3. **Verifikasi konfigurasi** yang tersimpan di repo:
-   ```bash
-   python3 tools/verify_configs.py
-   # HASIL: 12/12 berkas verbatim terhadap konfigurasi_bandung.txt
-   ```
-4. **Verifikasi di perangkat**:
-   ```
-   show ip ospf neighbor
-   show ip ospf virtual-links
-   show ip bgp summary
-   show ip bgp
-   show ip route ospf
-   ```
+### 1. Persiapan Lingkungan (Environment Setup)
+
+Pastikan Git, Python 3.8+, dan emulator jaringan sudah terpasang:
+
+```bash
+# Clone repositori
+git clone git@github.com:Xloress/bgp_practice_azlan.git
+cd bgp_practice_azlan
+
+# Prasyarat skrip verifikasi (hanya modul standar Python)
+python3 --version
+```
+
+### 2. Menyiapkan Topologi di PNETLab
+
+- Tambahkan **5 router IOS** (R12–R16), **3 L3 switch** (MLS6–MLS8), **4 VPCS**
+  (PC7–PC10), dan satu link keluar menuju **R10 (AS 65113)**.
+- Sambungkan kabel sesuai tabel pengalamatan di
+  [`configs/README.md`](configs/README.md) — alamat /30, nomor interface, dan
+  VLAN perangkat sudah tercantum di sana.
+- Nyalakan perangkat, tunggu hingga IOS selesai boot, lalu buka console.
+
+### 3. Menerapkan Konfigurasi Per Bagian
+
+Urutan penerapan berpengaruh pada terbentuknya adjacency; ikuti urutan berikut:
+
+```bash
+# 1. ASBR lebih dulu, lalu router backbone area 0
+#    (tempel isi berkas ke console perangkat, per blok)
+configs/R12_bandung_as65114.cfg
+configs/R13_bandung_as65114.cfg
+configs/R14_bandung_as65114.cfg
+
+# 2. Router area 1 / area 2, lalu L3 switch gateway VLAN
+configs/R15_bandung_as65114.cfg
+configs/R16_bandung_as65114.cfg
+configs/MLS6_bandung_l3switch.cfg
+configs/MLS7_bandung_l3switch.cfg
+configs/MLS8_bandung_l3switch.cfg
+
+# 3. Host VPCS
+configs/pc7_vlan17.cfg  … configs/pc10_vlan20.cfg
+```
+
+Catatan: virtual-link baru terbentuk setelah kedua ujung transit area 1
+(R14–R15 dan R14–R16) mencapai adjacency FULL.
+
+### 4. Verifikasi Konfigurasi yang Tersimpan
+
+```bash
+# Uji bahwa 12 berkas .cfg benar-benar verbatim terhadap konfigurasi sumber
+python3 tools/verify_configs.py
+# HASIL: 12/12 berkas verbatim terhadap konfigurasi_bandung.txt
+```
+
+### 5. Verifikasi di Perangkat
+
+```bash
+show ip ospf neighbor            # adjacency area 0, 1, 2
+show ip ospf virtual-links       # dua virtual-link up / FULL
+show ip bgp summary              # neighbor eBGP Established
+show ip bgp                      # prefix lokal vs prefix AS 65113
+show ip route ospf               # rute O E2 hasil redistribusi
+```
 
 ---
 
@@ -221,6 +279,33 @@ kebijakan NAT/ACL internet dipusatkan di R10, bukan di perangkat Bandung.
   bagian Bandung: R12–R16, MLS6–MLS8, PC7–PC10, analisis soal 1–5).
 - **Modul 3 — BGP, iBGP, dan eBGP** —
   [docs/modul_3_bgp.pdf](docs/modul_3_bgp.pdf) (45 halaman).
+
+---
+
+## 📸 Galeri Hasil
+
+**Topologi acuan multi-AS (domain dan peering).** Seluruh empat AS beserta domain
+routing, sesi iBGP *full mesh*, dan peering eBGP antar-lokasi.
+
+![Topologi acuan multi-AS](assets/topology/topologi_jaringan.jpg)
+
+**Bukti verifikasi laboratorium** — diambil dari R12 (sisi BGP/OSPF Bandung) dan
+R10 (sisi kebijakan NAT/ACL internet):
+
+![Sesi eBGP R12 ke R10 Established](assets/verification/r12_show_ip_bgp_summary.png)
+*`show ip bgp summary` pada R12: satu neighbor eBGP `10.0.101.1` berstatus Established.*
+
+![Tabel BGP R12](assets/verification/r12_bgp_routing_table.png)
+*`show ip bgp` pada R12: prefix VLAN 17–20 locally originated, prefix VLAN 11–16 dari AS 65113.*
+
+![Rute area 2 setelah virtual-link aktif](assets/verification/ospf_route_area2_after_restore.png)
+*Rute area 2 pulih setelah kedua virtual-link R14 mencapai adjacency FULL.*
+
+![Translasi PAT di R10](assets/verification/r10_pat_translation.png)
+*`show ip nat translations` pada R10: hanya VLAN yang diizinkan yang ditranslasikan PAT.*
+
+![ACL memblokir VLAN terlarang](assets/verification/acl_inet_filter_block.png)
+*Counter `ACL-INET-FILTER` pada R10: VLAN yang tidak diizinkan berhasil diblokir.*
 
 ---
 
