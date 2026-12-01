@@ -54,13 +54,33 @@ Alur kerja:
 
 ## 🗺️ Diagram Topologi
 
-![Topologi Gedung Pusat Bandung](assets/topology/topologi_jaringan.png)
-*Topologi Bandung (AS 65114): R12 satu-satunya titik eBGP; area 0 di kiri, transit
-area 1 di tengah, area 2 di kanan. Garis merah adalah dua virtual-link dari R14
-menuju R15 dan R16. Diagram diregenerasi deterministik dari berkas konfigurasi
-melalui `tools/render_topology.py`.*
+![Topologi multi-AS: domain dan peering](assets/topology/topologi_jaringan.jpg)
+*Topologi acuan praktikum — seluruh empat AS beserta domain routing dan peering-nya.
+Keterangan garis: eBGP (merah), iBGP (ungu), OSPF (hijau), static route / static
+default (oranye), dan link fisik (hitam).*
 
-Ringkasan jalur:
+Isi diagram, per lokasi:
+
+- **Denpasar (AS 65111)** — domain *static route* R1–R4 + MLS1–MLS2, segmen VLAN 11
+  (PC1) dan VLAN 12 (PC2). Sesi iBGP *full mesh* R1, R2, R3, R4: 6 sesi,
+  3 peer per router; loopback dijangkau lewat static route.
+- **Banjarmasin (AS 65112)** — domain OSPF 12 area 0, R5–R8 + MLS3–MLS4, segmen VLAN 13
+  (PC3) dan VLAN 14 (PC4). iBGP *full mesh* R5, R6, R7, R8: 6 sesi, 3 peer per router;
+  loopback dijangkau lewat OSPF 12.
+- **Semarang (AS 65113)** — domain OSPF 13 area 0, R9–R11 + MLS5, segmen VLAN 15 (PC5)
+  dan VLAN 16 (PC6). iBGP R9 ↔ R10 dengan transport OSPF 13, dan **static default
+  `0.0.0.0/0` menuju gateway ISP (Internet)**.
+- **Gedung Pusat Bandung (AS 65114)** — *tanpa iBGP*. Domain OSPF 14 dengan
+  **area 0 backbone** (R12, R13, R14, MLS6 — VLAN 17/PC7 dan VLAN 18/PC8),
+  **transit area 1** (R14–R15–R16, non-stub, dijangkau lewat dua virtual-link yang
+  dikonfigurasi pada kedua ujung), dan **area 2** (R15, R16, MLS7, MLS8 — VLAN 19/PC9
+  dan VLAN 20/PC10). R12 berperan sebagai **ASBR** yang menjembatani BGP ↔ OSPF
+  dengan penyaringan prefix; R14, R15, R16 sebagai **ABR**.
+
+Peering antar-AS: **R1–R5**, **R1–R9**, **R5–R9**, dan **R10–R12**. Dengan begitu
+Bandung hanya memiliki satu titik eBGP, yaitu R12 ke R10 (AS 65113).
+
+Ringkasan jalur di sisi Bandung:
 
 - **eBGP**: R12 `10.0.101.2/30` — R10 `10.0.101.1/30` (AS 65113).
 - **Area 0**: R12–R13 (`10.14.0.0/30`), R12–R14 (`10.14.0.4/30`),
@@ -84,12 +104,11 @@ Ringkasan jalur:
 │   ├── pc7..pc10_vlan*.cfg
 │   └── README.md                   # Peta berkas + tabel pengalamatan lengkap
 ├── assets/
-│   ├── topology/topologi_jaringan.png
+│   ├── topology/topologi_jaringan.jpg  # Topologi acuan multi-AS (4 AS, domain & peering)
 │   └── verification/*.png          # Bukti verifikasi laboratorium
 ├── tools/
-│   ├── verify_configs.py           # Uji verbatim 12 berkas konfigurasi
-│   └── render_topology.py          # Generator diagram topologi
-├── theory/
+│   └── verify_configs.py           # Uji verbatim 12 berkas konfigurasi
+├── docs/
 │   └── laporan_infrastruktur.txt   # Teks hasil ekstraksi PDF (untuk pencarian/grep)
 ├── README.md
 └── LICENSE
@@ -192,10 +211,6 @@ kebijakan NAT/ACL internet dipusatkan di R10, bukan di perangkat Bandung.
    show ip bgp
    show ip route ospf
    ```
-5. **Regenerasi diagram** (butuh Pillow + font DejaVu):
-   ```bash
-   python3 tools/render_topology.py
-   ```
 
 ---
 
@@ -224,9 +239,12 @@ dengan hasil praktikum. Perbaikan yang dilakukan:
 3. **Klaim konfigurasi dihapus**: `ebgp-multihop`, `update-source Loopback0`,
    `address-family ipv4`, dan `area 2 stub no-summary` tidak ada pada konfigurasi
    final Bandung, sehingga tidak lagi ditampilkan sebagai konfigurasi berjalan.
-4. **Diagram topologi diperbaiki.** Berkas `topologi_jaringan.jpg` sebelumnya
-   berisi teks rujukan, bukan gambar. Kini diganti PNG yang dirender dari
-   konfigurasi melalui skrip.
+4. **Diagram topologi diganti dengan gambar asli.** Sebelumnya
+   `topologi_jaringan.jpg` berisi teks rujukan (bukan gambar), lalu sempat
+   diisikan diagram buatan. Kini diganti memakai **gambar topologi acuan
+   praktikum** (`md5 bd04bdf16a063c0b25e7be660624e710`, 1068×606) yang memuat
+   keempat AS beserta domain routing dan peering-nya, dan seluruh rujukan gambar
+   di README diarahkan ke berkas tersebut.
 5. **Dokumen dalam PDF.** Laporan (96 hlm) dan modul (45 hlm) tersedia sebagai PDF
    di `docs/`, dan `*.pdf` tidak lagi dikecualikan oleh `.gitignore`.
 
