@@ -121,8 +121,6 @@ Ringkasan jalur di sisi Bandung:
 │   └── verification/*.png          # Bukti verifikasi laboratorium
 ├── tools/
 │   └── verify_configs.py           # Uji verbatim 12 berkas konfigurasi
-├── docs/
-│   └── laporan_infrastruktur.txt   # Teks hasil ekstraksi PDF (untuk pencarian/grep)
 ├── README.md
 └── LICENSE
 ```
@@ -331,7 +329,7 @@ dengan hasil praktikum. Perbaikan yang dilakukan:
    keempat AS beserta domain routing dan peering-nya, dan seluruh rujukan gambar
    di README diarahkan ke berkas tersebut.
 5. **Dokumen dalam PDF.** Laporan (96 hlm) dan modul (45 hlm) tersedia sebagai PDF
-   di `docs/`, dan `*.pdf` tidak lagi dikecualikan oleh `.gitignore`.
+   di `docs/` dan ikut ter-track di repositori.
 
 ---
 
