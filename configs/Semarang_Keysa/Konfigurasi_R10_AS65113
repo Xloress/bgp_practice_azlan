@@ -1,0 +1,99 @@
+! Perangkat: R10 | Lokasi: Cabang Semarang | AS: 65113
+enable
+configure terminal
+hostname R10
+no service password-encryption
+security passwords min-length 1
+enable secret admin
+ip domain name telmat.net
+username admin password 0 admin
+ip ssh version 2
+interface Loopback0
+ ip address 10.255.0.10 255.255.255.255
+ no shutdown
+exit
+interface Ethernet0/0
+ ip address 10.13.0.2 255.255.255.252
+ ip nat inside
+ no shutdown
+exit
+interface Ethernet0/1
+ ip address 10.13.0.9 255.255.255.252
+ ip nat inside
+ no shutdown
+exit
+interface Ethernet0/2
+ ip address 10.0.101.1 255.255.255.252
+ ip nat inside
+ no shutdown
+exit
+interface Ethernet0/3
+ ip address dhcp
+ ip nat outside
+ ip access-group ACL-INET-FILTER out
+ no shutdown
+exit
+router ospf 13
+ router-id 10.255.0.10
+ log-adjacency-changes
+ network 10.13.0.0 0.0.0.3 area 0
+ network 10.13.0.8 0.0.0.3 area 0
+ network 10.255.0.10 0.0.0.0 area 0
+ default-information originate
+exit
+router bgp 65113
+ no synchronization
+ bgp router-id 10.255.0.10
+ bgp log-neighbor-changes
+ network 0.0.0.0
+ neighbor 10.0.101.2 remote-as 65114
+ neighbor 10.0.101.2 prefix-list BGP-ALLOWED in
+ neighbor 10.0.101.2 prefix-list BGP-ALLOWED out
+ neighbor 10.255.0.9 remote-as 65113
+ neighbor 10.255.0.9 update-source Loopback0
+ neighbor 10.255.0.9 next-hop-self
+ no auto-summary
+exit
+ip nat inside source list NAT-ALLOWED interface Ethernet0/3 overload
+ip route 0.0.0.0 0.0.0.0 Ethernet0/3 dhcp
+ip access-list standard NAT-ALLOWED
+ permit 192.168.11.0 0.0.0.255
+ permit 192.168.13.0 0.0.0.255
+ permit 192.168.15.0 0.0.0.255
+ permit 192.168.19.0 0.0.0.255
+ permit 192.168.20.0 0.0.0.255
+exit
+ip access-list extended ACL-INET-FILTER
+ permit ip 192.168.11.0 0.0.0.255 any
+ permit ip 192.168.13.0 0.0.0.255 any
+ permit ip 192.168.15.0 0.0.0.255 any
+ permit ip 192.168.19.0 0.0.0.255 any
+ permit ip 192.168.20.0 0.0.0.255 any
+ deny ip 192.168.12.0 0.0.0.255 any
+ deny ip 192.168.14.0 0.0.0.255 any
+ deny ip 192.168.16.0 0.0.0.255 any
+ deny ip 192.168.17.0 0.0.0.255 any
+ deny ip 192.168.18.0 0.0.0.255 any
+ permit ip any any
+exit
+ip prefix-list BGP-ALLOWED seq 5 permit 0.0.0.0/0
+ip prefix-list BGP-ALLOWED seq 10 permit 192.168.11.0/24
+ip prefix-list BGP-ALLOWED seq 15 permit 192.168.12.0/24
+ip prefix-list BGP-ALLOWED seq 20 permit 192.168.13.0/24
+ip prefix-list BGP-ALLOWED seq 25 permit 192.168.14.0/24
+ip prefix-list BGP-ALLOWED seq 30 permit 192.168.15.0/24
+ip prefix-list BGP-ALLOWED seq 35 permit 192.168.16.0/24
+ip prefix-list BGP-ALLOWED seq 40 permit 192.168.17.0/24
+ip prefix-list BGP-ALLOWED seq 45 permit 192.168.18.0/24
+ip prefix-list BGP-ALLOWED seq 50 permit 192.168.19.0/24
+ip prefix-list BGP-ALLOWED seq 55 permit 192.168.20.0/24
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+exit
+line vty 0 4
+ login local
+ transport input ssh
+exit
+end
+write memory
