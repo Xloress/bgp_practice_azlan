@@ -1,0 +1,4 @@
+# Perangkat: PC6 | Lokasi: Cabang Semarang | AS: 65113 | VLAN 16
+set pcname PC6
+ip 192.168.16.10/24 192.168.16.1
+save
