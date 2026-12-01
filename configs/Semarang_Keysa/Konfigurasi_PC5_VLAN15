@@ -1,0 +1,5 @@
+# Perangkat: PC5 | Lokasi: Cabang Semarang | AS: 65113 | VLAN 15
+set pcname PC5
+ip 192.168.15.10/24 192.168.15.1
+ip dns 8.8.8.8
+save
