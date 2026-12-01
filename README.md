@@ -1,112 +1,247 @@
-# Praktikum BGP Multi-AS dan OSPF Multi-Area
+# Praktikum BGP, iBGP & eBGP Antar-AS — Gedung Pusat Bandung (AS 65114)
 
-Repositori ini berisi dokumentasi dan konfigurasi praktikum BGP (iBGP/eBGP) dan OSPF multi-area yang dilakukan di Polban, dengan fokus pada topologi jaringan enterprise.
+Dokumentasi dan konfigurasi praktikum **BGP / iBGP / eBGP antar-AS** dan **OSPF
+multi-area** pada topologi jaringan empat lokasi Politeknik Negeri Bandung.
+Repositori ini memuat bagian **Gedung Pusat Bandung (AS 65114)** secara lengkap —
+konfigurasi verbatim seluruh perangkat, laporan praktikum, modul teori, dan bukti
+verifikasi laboratorium.
+
+Penanggung jawab wilayah Bandung: **Azlan Abdurahman (241344006)** — Kelompok 2 /
+3A-TNK, Prodi D4 Teknik Telekomunikasi, Jurusan Teknik Elektro, Polban 2026.
 
 ---
 
 ## 📌 Abstrak & Alur Proyek
 
-Proyek ini mengimplementasikan **protokol BGP (iBGP/eBGP)** dan **OSPF multi-area** dalam lingkungan jaringan enterprise yang disimulasikan. Proyek dibagi menjadi tiga tahap:
+Praktikum membangun jaringan enterprise multi-AS di PNETLab: empat lokasi
+(Banjarmasin AS 65112, Denpasar AS 65111, Semarang AS 65113, Bandung AS 65114)
+yang saling bertukar prefix VLAN melalui eBGP, dengan distribusi rute internal
+memakai OSPF multi-area. Setiap lokasi menanggung sepuluh segmen VLAN dari
+192.168.11.0/24 sampai 192.168.20.0/24.
 
-1. **Perancangan Topologi**: Merancang struktur jaringan dengan empat lokasi (Banjarmasin, Denpasar, Semarang, Bandung).
-2. **Implementasi Konfigurasi**: Mengonfigurasi router dan switch menggunakan Cisco IOS.
-3. **Verifikasi Hasil**: Melakukan pengujian konektivitas, redundansi, dan mekanisme failover.
+Wilayah **Bandung** menempati VLAN 17–20 dan merupakan AS tepi: satu router,
+R12, menjadi ASBR yang ber-eBGP ke R10 (AS 65113), sementara seluruh perangkat
+lain di belakangnya (R13–R16, MLS6–MLS8) hanya menjalankan OSPF. Karena area 2
+tidak tersambung fisik ke backbone, keterjangkauan dijaga oleh **dua virtual-link**
+di R14 menembus transit area 1.
+
+Alur kerja:
+
+1. **Perancangan** — penomoran alamat, pembagian area OSPF, dan kebijakan rute.
+2. **Implementasi** — konfigurasi interface, OSPF, BGP, prefix-list, route-map,
+   SVI VLAN pada L3 switch, dan host VPCS.
+3. **Verifikasi** — adjacency OSPF, sesi BGP, tabel rute, redistribusi dua arah,
+   virtual-link, PAT, dan uji konektivitas PC1–PC10.
 
 ---
 
 ## 🔬 Spesifikasi Teknis
 
-- **Protokol yang Digunakan**: BGP (iBGP, eBGP), OSPF (Multi-Area)
-- **Perangkat yang Terlibat**: Router Cisco (R1-R16), Switch (MLS1-MLS8)
-- **Topologi**: Multi-AS dengan empat lokasi (Banjarmasin AS 65112, Denpasar AS 65111, Semarang AS 65113, Bandung AS 65114)
-- **Fitur Utama**: Virtual Link OSPF, redistribusi BGP, segmentasi VLAN
+- **Protokol**: eBGP antar-AS, OSPF multi-area (process 14), redistribusi dua arah
+  dengan penyaringan prefix-list + route-map, virtual-link OSPF.
+- **Perangkat Bandung**: R12 (ASBR), R13, R14 (ABR), R15, R16 (ABR), MLS6–MLS8
+  (L3 switch), PC7–PC10 (VPCS).
+- **Nomor AS**: 65114 (Bandung) ↔ 65113 (Semarang).
+- **Area OSPF**: area 0 (backbone: R12, R13, R14, MLS6), transit area 1
+  (R14–R15–R16), area 2 (R15, R16, MLS7, MLS8).
+- **Segmen pengguna**: VLAN 17 & 18 (MLS6), VLAN 19 (MLS7), VLAN 20 (MLS8).
+- **Kebijakan rute**: `BANDUNG-VLANS` (VLAN 17–20) keluar OSPF→BGP;
+  `EXTERNAL-FROM-BGP` (default + VLAN 11–16) masuk BGP→OSPF; `BGP-ALLOWED`
+  membatasi prefix yang diterima/diiklankan ke R10.
+- **Platform**: Cisco IOS / IOU pada PNETLab, VPCS untuk host.
 
 ---
 
-## 🗺️ Diagram Topologi Jaringan
+## 🗺️ Diagram Topologi
 
-![Topologi Jaringan](assets/topology/topologi_jaringan.jpg)
-*Diagram topologi multi-AS dengan OSPF multi-area dan peering BGP.*
+![Topologi Gedung Pusat Bandung](assets/topology/topologi_jaringan.png)
+*Topologi Bandung (AS 65114): R12 satu-satunya titik eBGP; area 0 di kiri, transit
+area 1 di tengah, area 2 di kanan. Garis merah adalah dua virtual-link dari R14
+menuju R15 dan R16. Diagram diregenerasi deterministik dari berkas konfigurasi
+melalui `tools/render_topology.py`.*
+
+Ringkasan jalur:
+
+- **eBGP**: R12 `10.0.101.2/30` — R10 `10.0.101.1/30` (AS 65113).
+- **Area 0**: R12–R13 (`10.14.0.0/30`), R12–R14 (`10.14.0.4/30`),
+  R13–R14 (`10.14.0.8/30`), R13–MLS6 (`10.14.3.0/30`).
+- **Transit area 1**: R14–R15 (`10.14.1.0/30`), R14–R16 (`10.14.1.4/30`).
+- **Area 2**: R15–MLS7 (`10.14.2.0/30`), R16–MLS8 (`10.14.2.4/30`).
+- **Virtual-link**: R14 → `10.255.0.15` dan `10.255.0.16` melalui area 1.
 
 ---
 
 ## 📂 Struktur Repositori
 
 ```
-├── docs/                  # Dokumen resmi (laporan praktikum, modul teori)
-│   ├── laporan_infrastruktur.pdf  # Laporan infrastruktur jaringan
-│   └── modul_3_bgp.pdf           # Modul teori BGP
-├── configs/               # File konfigurasi perangkat (router, switch)
-│   └── konfigurasi_bandung.txt  # Konfigurasi router untuk lokasi Bandung
-├── assets/                # Gambar, grafik, dan media pendukung
-│   ├── topology/          # Diagram topologi
-│   │   └── topologi_jaringan.jpg  # Gambar topologi jaringan
-│   └── verification/       # Bukti verifikasi laboratorium
-├── README.md              # Dokumentasi utama repositori
-└── LICENSE               # Lisensi MIT
+├── docs/
+│   ├── laporan_infrastruktur.pdf   # Laporan praktikum (96 hlm, termasuk bagian Bandung)
+│   └── modul_3_bgp.pdf             # Modul teori BGP, iBGP & eBGP (45 hlm)
+├── configs/
+│   ├── konfigurasi_bandung.txt     # Konfigurasi lengkap 12 perangkat (verbatim sumber)
+│   ├── R12..R16_bandung_as65114.cfg
+│   ├── MLS6..MLS8_bandung_l3switch.cfg
+│   ├── pc7..pc10_vlan*.cfg
+│   └── README.md                   # Peta berkas + tabel pengalamatan lengkap
+├── assets/
+│   ├── topology/topologi_jaringan.png
+│   └── verification/*.png          # Bukti verifikasi laboratorium
+├── tools/
+│   ├── verify_configs.py           # Uji verbatim 12 berkas konfigurasi
+│   └── render_topology.py          # Generator diagram topologi
+├── theory/
+│   └── laporan_infrastruktur.txt   # Teks hasil ekstraksi PDF (untuk pencarian/grep)
+├── README.md
+└── LICENSE
 ```
 
 ---
 
-## 🛠️ Konfigurasi Utama
+## 🛠️ Konfigurasi Kunci
 
-### Konfigurasi Router R12 (ASBR) di Bandung (AS 65114)
+**R12 — ASBR Bandung.** Satu-satunya neighbor BGP, redistribusi OSPF dibatasi
+`BANDUNG-VLANS` agar hanya VLAN lokal Bandung yang diiklankan:
 
 ```
-! Konfigurasi BGP pada Router R12
 router bgp 65114
- neighbor 10.0.19.2 remote-as 65113
- neighbor 10.0.19.2 ebgp-multihop 2
- neighbor 10.0.19.2 update-source Loopback0
- address-family ipv4
-  neighbor 10.0.19.2 activate
-  redistribute ospf 14 match internal external 1 external 2
- exit-address-family
+ bgp router-id 10.255.0.12
+ redistribute ospf 14 route-map OSPF-TO-BGP
+ neighbor 10.0.101.1 remote-as 65113
+ neighbor 10.0.101.1 prefix-list BGP-ALLOWED in
+ neighbor 10.0.101.1 prefix-list BGP-ALLOWED out
+```
 
-! Konfigurasi OSPF pada Router R14 (ABR)
+**R12 — redistribusi balik ke OSPF.** Hanya default route dan VLAN 11–16 yang
+masuk, sehingga prefix Bandung tidak berbalik menjadi route feedback:
+
+```
 router ospf 14
- router-id 192.168.0.14
- log-adjacency-changes
- network 192.168.17.0 0.0.0.255 area 0
- network 192.168.18.0 0.0.0.255 area 0
+ router-id 10.255.0.12
+ redistribute bgp 65114 subnets route-map BGP-TO-OSPF
+ default-information originate
+```
+
+**R14 — ABR dengan dua virtual-link** (area 2 tidak tersambung fisik ke area 0):
+
+```
+router ospf 14
+ router-id 10.255.0.14
+ network 10.14.1.0 0.0.0.3 area 1
+ network 10.14.1.4 0.0.0.3 area 1
  area 1 virtual-link 10.255.0.15
  area 1 virtual-link 10.255.0.16
- area 2 stub no-summary
- network 192.168.19.0 0.0.0.255 area 2
- network 192.168.20.0 0.0.0.255 area 2
 ```
+
+**MLS6 — gateway VLAN 17 & 18** pada L3 switch:
+
+```
+interface Vlan17
+ ip address 192.168.17.1 255.255.255.0
+interface Vlan18
+ ip address 192.168.18.1 255.255.255.0
+```
+
+Berkas lengkap per perangkat ada di [`configs/`](configs/), peta dan tabel
+pengalamatan di [`configs/README.md`](configs/README.md).
+
+---
+
+## ✅ Verifikasi Laboratorium
+
+| Objek uji | Perintah | Hasil |
+|---|---|---|
+| Sesi BGP | `show ip bgp summary` (R12) | 1 neighbor eBGP `10.0.101.1` **Established**, 7 prefix diterima (default + VLAN 11–16) |
+| Tabel BGP | `show ip bgp` (R12) | 11 entri: VLAN 17–20 locally originated (Weight 32768), VLAN 11–16 + default via AS-PATH 65113 |
+| Redistribusi | `show ip route ospf` (R13, MLS7) | VLAN 11–16 masuk sebagai `O E2`, default `O*E2` |
+| Virtual-link | `show ip ospf virtual-links` (R14) | Dua virtual-link **up**, adjacency **FULL** |
+| OSPF | `show ip ospf neighbor` | Adjacency FULL pada area 0, 1, dan 2 |
+| Kebijakan internet | `show ip nat translations`, `show access-lists` (R10) | Dari empat VLAN Bandung, VLAN 19 & 20 ditranslasikan PAT; VLAN 17 & 18 diblokir `ACL-INET-FILTER` |
+| Konektivitas | `ping` antar PC1–PC10 | 100% reply antar VLAN seluruh cabang |
+
+Bukti tangkapan layar tersedia di [`assets/verification/`](assets/verification/):
+
+- `r12_show_ip_bgp_summary.png` — sesi eBGP R12 ke R10 Established beserta jumlah prefix.
+- `r12_bgp_routing_table.png` — tabel BGP R12: prefix VLAN lokal vs prefix dari AS 65113.
+- `ospf_route_area2_after_restore.png` — rute area 2 pulih setelah virtual-link aktif.
+- `r10_pat_translation.png` — tabel translasi PAT di R10 untuk VLAN yang diizinkan.
+- `acl_inet_filter_block.png` — counter ACL yang memblokir VLAN terlarang.
+
+Catatan: seluruh berkas verifikasi diambil di sisi AS 65113 (R10) dan R12 karena
+kebijakan NAT/ACL internet dipusatkan di R10, bukan di perangkat Bandung.
 
 ---
 
 ## 📖 Panduan Replikasi
 
-Untuk mereplikasi proyek ini:
-1. Siapkan lingkungan laboratorium router/switch atau gunakan simulator seperti PNETLab.
-2. Konfigurasi router dan switch sesuai dengan file konfigurasi yang tersedia.
-3. Verifikasi adjacency OSPF dan peering BGP menggunakan perintah berikut:
+1. **Siapkan topologi** di PNETLab: 5 router IOS, 3 L3 switch, 4 VPCS, dan satu
+   link menuju R10 (AS 65113).
+2. **Terapkan konfigurasi** berurutan: interface → OSPF → prefix-list/route-map →
+   BGP → SVI VLAN. Berkas siap tempel ada di `configs/`.
+   - R12 lebih dulu (ASBR), lalu R13/R14, kemudian R15/R16, terakhir MLS6–MLS8.
+   - Virtual-link baru terbentuk setelah kedua ujung area 1 mencapai adjacency FULL.
+3. **Verifikasi konfigurasi** yang tersimpan di repo:
+   ```bash
+   python3 tools/verify_configs.py
+   # HASIL: 12/12 berkas verbatim terhadap konfigurasi_bandung.txt
+   ```
+4. **Verifikasi di perangkat**:
    ```
    show ip ospf neighbor
+   show ip ospf virtual-links
    show ip bgp summary
+   show ip bgp
+   show ip route ospf
+   ```
+5. **Regenerasi diagram** (butuh Pillow + font DejaVu):
+   ```bash
+   python3 tools/render_topology.py
    ```
 
 ---
 
 ## 📚 Dokumen Pendukung
 
-- **Laporan Infrastruktur Jaringan**: [laporan_infrastruktur.pdf](docs/laporan_infrastruktur.pdf)
-- **Modul Teori BGP**: [modul_3_bgp.pdf](docs/modul_3_bgp.pdf)
+- **Laporan Praktikum Infrastruktur & Layanan Jaringan Internet** —
+  [docs/laporan_infrastruktur.pdf](docs/laporan_infrastruktur.pdf) (96 halaman,
+  bagian Bandung: R12–R16, MLS6–MLS8, PC7–PC10, analisis soal 1–5).
+- **Modul 3 — BGP, iBGP, dan eBGP** —
+  [docs/modul_3_bgp.pdf](docs/modul_3_bgp.pdf) (45 halaman).
 
 ---
 
-## 📸 Galeri Gambar
+## 📝 Catatan Koreksi
 
-![Topologi Jaringan](assets/topology/topologi_jaringan.jpg)
-*Diagram topologi jaringan dengan OSPF multi-area dan peering BGP.*
+Versi sebelumnya pada repositori ini memuat konfigurasi contoh yang tidak sesuai
+dengan hasil praktikum. Perbaikan yang dilakukan:
+
+1. **Sumber konfigurasi dipulihkan.** `configs/konfigurasi_bandung.txt` diganti
+   dengan berkas konfigurasi lengkap 12 perangkat (389 baris, md5
+   `1f952c96483fa3722e6844bf714e0643`), lalu dipecah menjadi berkas per perangkat
+   yang isinya **verbatim** — diverifikasi otomatis, bukan diketik ulang.
+2. **Alamat eBGP dikoreksi** menjadi `10.0.101.0/30` (R12 `10.0.101.2` ↔ R10
+   `10.0.101.1`). Alamat `10.0.19.2` hanya muncul pada studi kasus kegagalan di
+   laporan, bukan pada konfigurasi yang dipakai.
+3. **Klaim konfigurasi dihapus**: `ebgp-multihop`, `update-source Loopback0`,
+   `address-family ipv4`, dan `area 2 stub no-summary` tidak ada pada konfigurasi
+   final Bandung, sehingga tidak lagi ditampilkan sebagai konfigurasi berjalan.
+4. **Diagram topologi diperbaiki.** Berkas `topologi_jaringan.jpg` sebelumnya
+   berisi teks rujukan, bukan gambar. Kini diganti PNG yang dirender dari
+   konfigurasi melalui skrip.
+5. **Dokumen dalam PDF.** Laporan (96 hlm) dan modul (45 hlm) tersedia sebagai PDF
+   di `docs/`, dan `*.pdf` tidak lagi dikecualikan oleh `.gitignore`.
 
 ---
 
 ## Referensi
 
-- [Dokumentasi OSPF Cisco](https://www.cisco.com/c/en/us/td/docs/ios/ios-xe/iproute_ospf/configuration/xe-3s/iro-xe-3s-book/iro-bgp.html)
-- [Best Practices BGP](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_bgp/configuration/xe-3s/irg-xe-3s-book/irg-bgp.html)
-- [PNETLab Simulation Guide](https://pnetlab.com/)
+- [Cisco — BGP Configuration Guide (IOS XE)](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_bgp/configuration/xe-3s/irg-xe-3s-book/irg-bgp.html)
+- [Cisco — OSPF Configuration Guide (IOS XE)](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_ospf/configuration/xe-3s/iro-xe-3s-book/iro-ospf-xe-3s-book.html)
+- [Cisco — OSPF Virtual Link](https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/47868-ospfdb9.html)
+- [RFC 4271 — Border Gateway Protocol 4](https://www.rfc-editor.org/rfc/rfc4271)
+- [PNETLab](https://pnetlab.com/)
+
+---
+
+## Lisensi
+
+MIT — lihat [LICENSE](LICENSE).

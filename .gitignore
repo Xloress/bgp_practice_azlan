@@ -1,22 +1,30 @@
-# File yang tidak perlu di-track
+# --- Python ---
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+.venv/
+venv/
 
-# File sementara
+# --- Berkas sementara editor / sistem ---
 *.swp
 *.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Berkas kerja lokal ---
+.tmpwork/
+scratch/
 *.bak
+*.orig
+*.rej
 
-# File PDF yang diekstrak
-*.txt
-
-# File log
+# --- Log ---
 *.log
 
-# Direktori cache
+# --- Cache ---
 .cache/
 
-# File biner
-*.pdf
+# CATATAN PENTING
+# *.pdf dan *.txt SENGAJA TIDAK dikecualikan.
+# Laporan praktikum dan modul teori wajib tersedia dalam format PDF di docs/,
+# sedangkan konfigurasi perangkat disimpan sebagai teks agar dapat di-diff.

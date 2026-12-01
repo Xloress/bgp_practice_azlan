@@ -1,126 +1,390 @@
-# Konfigurasi BGP dan OSPF untuk Gedung Pusat Bandung (AS 65114)
-
-Berikut adalah konfigurasi yang digunakan untuk **Gedung Pusat Bandung (AS 65114)** berdasarkan laporan praktikum:
-
-## Router R12 (ASBR)
-
-### Konfigurasi BGP
-```
+! ==================================================
+! R12 (Gedung Pusat Bandung - AS 65114)
+! ==================================================
+enable
+configure terminal
+hostname R12
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+ logging synchronous
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+interface Loopback0
+ ip address 10.255.0.12 255.255.255.255
+interface Ethernet0/0
+ ip address 10.0.101.2 255.255.255.252
+ no shutdown
+interface Ethernet0/1
+ ip address 10.14.0.1 255.255.255.252
+ no shutdown
+interface Ethernet0/2
+ ip address 10.14.0.5 255.255.255.252
+ no shutdown
+ exit
+ip prefix-list BGP-ALLOWED seq 5 permit 0.0.0.0/0
+ip prefix-list BGP-ALLOWED seq 10 permit 192.168.11.0/24
+ip prefix-list BGP-ALLOWED seq 15 permit 192.168.12.0/24
+ip prefix-list BGP-ALLOWED seq 20 permit 192.168.13.0/24
+ip prefix-list BGP-ALLOWED seq 25 permit 192.168.14.0/24
+ip prefix-list BGP-ALLOWED seq 30 permit 192.168.15.0/24
+ip prefix-list BGP-ALLOWED seq 35 permit 192.168.16.0/24
+ip prefix-list BGP-ALLOWED seq 40 permit 192.168.17.0/24
+ip prefix-list BGP-ALLOWED seq 45 permit 192.168.18.0/24
+ip prefix-list BGP-ALLOWED seq 50 permit 192.168.19.0/24
+ip prefix-list BGP-ALLOWED seq 55 permit 192.168.20.0/24
+ip prefix-list BANDUNG-VLANS seq 5 permit 192.168.17.0/24
+ip prefix-list BANDUNG-VLANS seq 10 permit 192.168.18.0/24
+ip prefix-list BANDUNG-VLANS seq 15 permit 192.168.19.0/24
+ip prefix-list BANDUNG-VLANS seq 20 permit 192.168.20.0/24
+ip prefix-list EXTERNAL-FROM-BGP seq 5 permit 0.0.0.0/0
+ip prefix-list EXTERNAL-FROM-BGP seq 10 permit 192.168.11.0/24
+ip prefix-list EXTERNAL-FROM-BGP seq 15 permit 192.168.12.0/24
+ip prefix-list EXTERNAL-FROM-BGP seq 20 permit 192.168.13.0/24
+ip prefix-list EXTERNAL-FROM-BGP seq 25 permit 192.168.14.0/24
+ip prefix-list EXTERNAL-FROM-BGP seq 30 permit 192.168.15.0/24
+ip prefix-list EXTERNAL-FROM-BGP seq 35 permit 192.168.16.0/24
+route-map OSPF-TO-BGP permit 10
+ match ip address prefix-list BANDUNG-VLANS
+ exit
+route-map BGP-TO-OSPF permit 10
+ match ip address prefix-list EXTERNAL-FROM-BGP
+ exit
+router ospf 14
+ router-id 10.255.0.12
+ network 10.255.0.12 0.0.0.0 area 0
+ network 10.14.0.0 0.0.0.3 area 0
+ network 10.14.0.4 0.0.0.3 area 0
+ redistribute bgp 65114 subnets route-map BGP-TO-OSPF
+ default-information originate
+ exit
 router bgp 65114
-  neighbor 10.0.19.2 remote-as 65113
-  neighbor 10.0.19.2 ebgp-multihop 2
-  neighbor 10.0.19.2 update-source Loopback0
-  address-family ipv4
-    neighbor 10.0.19.2 activate
-    neighbor 10.0.19.2 send-community
-    redistribute ospf 14 match internal external 1 external 2
-    redistribute ospf 14 filter-prefix
-  exit-address-family
-```
+ bgp router-id 10.255.0.12
+ redistribute ospf 14 route-map OSPF-TO-BGP
+ neighbor 10.0.101.1 remote-as 65113
+ neighbor 10.0.101.1 prefix-list BGP-ALLOWED in
+ neighbor 10.0.101.1 prefix-list BGP-ALLOWED out
+ end
+write memory
 
-### Konfigurasi OSPF
-```
+! ==================================================
+! R13 (Gedung Pusat Bandung - AS 65114)
+! ==================================================
+enable
+configure terminal
+hostname R13
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+ logging synchronous
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+interface Loopback0
+ ip address 10.255.0.13 255.255.255.255
+interface Ethernet0/0
+ ip address 10.14.0.2 255.255.255.252
+ no shutdown
+interface Ethernet0/1
+ ip address 10.14.0.9 255.255.255.252
+ no shutdown
+interface Ethernet0/2
+ ip address 10.14.3.1 255.255.255.252
+ no shutdown
+ exit
 router ospf 14
-  router-id 10.255.0.12
-  log-adjacency-changes
-  
-  network 192.168.17.0 0.0.0.255 area 0
-  network 192.168.18.0 0.0.0.255 area 0
-  network 10.0.0.0 0.255.255.255 area 0
-  
-  area 1 virtual-link 10.255.0.15
-  area 1 virtual-link 10.255.0.16
-  
-  area 2 stub no-summary
-  network 192.168.19.0 0.0.0.255 area 2
-  network 192.168.20.0 0.0.0.255 area 2
-```
+ router-id 10.255.0.13
+ network 10.255.0.13 0.0.0.0 area 0
+ network 10.14.0.0 0.0.0.3 area 0
+ network 10.14.0.8 0.0.0.3 area 0
+ network 10.14.3.0 0.0.0.3 area 0
+ end
+write memory
 
-## Router R13
-
-### Konfigurasi OSPF
-```
+! ==================================================
+! R14 (Gedung Pusat Bandung - AS 65114)
+! ==================================================
+enable
+configure terminal
+hostname R14
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+ logging synchronous
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+interface Loopback0
+ ip address 10.255.0.14 255.255.255.255
+interface Ethernet0/0
+ ip address 10.14.0.6 255.255.255.252
+ no shutdown
+interface Ethernet0/1
+ ip address 10.14.0.10 255.255.255.252
+ no shutdown
+interface Ethernet0/2
+ ip address 10.14.1.1 255.255.255.252
+ no shutdown
+interface Ethernet0/3
+ ip address 10.14.1.5 255.255.255.252
+ no shutdown
+ exit
 router ospf 14
-  router-id 10.255.0.13
-  log-adjacency-changes
-  
-  network 192.168.17.0 0.0.0.255 area 0
-  network 10.0.0.0 0.255.255.255 area 0
-```
+ router-id 10.255.0.14
+ network 10.255.0.14 0.0.0.0 area 0
+ network 10.14.0.4 0.0.0.3 area 0
+ network 10.14.0.8 0.0.0.3 area 0
+ network 10.14.1.0 0.0.0.3 area 1
+ network 10.14.1.4 0.0.0.3 area 1
+ area 1 virtual-link 10.255.0.15
+ area 1 virtual-link 10.255.0.16
+ end
+write memory
 
-## Router R14 (ABR)
-
-### Konfigurasi OSPF
-```
+! ==================================================
+! R15 (Gedung Pusat Bandung - AS 65114)
+! ==================================================
+enable
+configure terminal
+hostname R15
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+ logging synchronous
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+interface Loopback0
+ ip address 10.255.0.15 255.255.255.255
+interface Ethernet0/0
+ ip address 10.14.1.2 255.255.255.252
+ no shutdown
+interface Ethernet0/1
+ ip address 10.14.2.1 255.255.255.252
+ no shutdown
+ exit
 router ospf 14
-  router-id 10.255.0.14
-  log-adjacency-changes
-  
-  network 192.168.17.0 0.0.0.255 area 0
-  network 192.168.18.0 0.0.0.255 area 0
-  network 10.0.0.0 0.255.255.255 area 0
-  
-  area 1 virtual-link 10.255.0.15
-  area 1 virtual-link 10.255.0.16
-  
-  area 2 stub no-summary
-  network 192.168.19.0 0.0.0.255 area 2
-  network 192.168.20.0 0.0.0.255 area 2
-```
+ router-id 10.255.0.15
+ network 10.255.0.15 0.0.0.0 area 1
+ network 10.14.1.0 0.0.0.3 area 1
+ network 10.14.2.0 0.0.0.3 area 2
+ area 1 virtual-link 10.255.0.14
+ end
+write memory
 
-## Router R15 (ABR)
-
-### Konfigurasi OSPF
-```
+! ==================================================
+! R16 (Gedung Pusat Bandung - AS 65114)
+! ==================================================
+enable
+configure terminal
+hostname R16
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+ logging synchronous
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+interface Loopback0
+ ip address 10.255.0.16 255.255.255.255
+interface Ethernet0/0
+ ip address 10.14.1.6 255.255.255.252
+ no shutdown
+interface Ethernet0/1
+ ip address 10.14.2.5 255.255.255.252
+ no shutdown
+ exit
 router ospf 14
-  router-id 10.255.0.15
-  log-adjacency-changes
-  
-  network 192.168.18.0 0.0.0.255 area 1
-  network 192.168.19.0 0.0.0.255 area 2
-  network 10.0.0.0 0.255.255.255 area 1
-```
+ router-id 10.255.0.16
+ network 10.255.0.16 0.0.0.0 area 1
+ network 10.14.1.4 0.0.0.3 area 1
+ network 10.14.2.4 0.0.0.3 area 2
+ area 1 virtual-link 10.255.0.14
+ end
+write memory
 
-## Router R16 (ABR)
-
-### Konfigurasi OSPF
-```
+! ==================================================
+! MLS6 (Gedung Pusat Bandung - VLAN 17 & 18)
+! ==================================================
+enable
+configure terminal
+hostname MLS6
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+ logging synchronous
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+vlan 17
+ exit
+vlan 18
+ exit
+interface Ethernet1/0
+ switchport mode access
+ switchport access vlan 17
+ no shutdown
+interface Ethernet1/1
+ switchport mode access
+ switchport access vlan 18
+ no shutdown
+interface Vlan17
+ ip address 192.168.17.1 255.255.255.0
+ no shutdown
+interface Vlan18
+ ip address 192.168.18.1 255.255.255.0
+ no shutdown
+ exit
+ip routing
+interface Loopback0
+ ip address 10.255.1.6 255.255.255.255
+interface Ethernet0/0
+ no switchport
+ ip address 10.14.3.2 255.255.255.252
+ no shutdown
+ exit
 router ospf 14
-  router-id 10.255.0.16
-  log-adjacency-changes
-  
-  network 192.168.18.0 0.0.0.255 area 1
-  network 192.168.20.0 0.0.0.255 area 2
-  network 10.0.0.0 0.255.255.255 area 1
-```
+ router-id 10.255.1.6
+ network 10.255.1.6 0.0.0.0 area 0
+ network 10.14.3.0 0.0.0.3 area 0
+ network 192.168.17.0 0.0.0.255 area 0
+ network 192.168.18.0 0.0.0.255 area 0
+ end
+write memory
 
-## Catatan Penting
-- **Virtual Link**: Area 1 digunakan sebagai area transit untuk menghubungkan Area 2 ke Area 0.
-- **Redistribusi**: R12 melakukan redistribusi antara BGP dan OSPF dengan filter prefix.
-- **Perbaikan Stub Area**: Area 1 tidak boleh menjadi stub area jika virtual link harus berfungsi.
+! ==================================================
+! MLS7 (Gedung Pusat Bandung - VLAN 19)
+! ==================================================
+enable
+configure terminal
+hostname MLS7
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+ logging synchronous
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+vlan 19
+ exit
+interface Ethernet1/0
+ switchport mode access
+ switchport access vlan 19
+ no shutdown
+interface Vlan19
+ ip address 192.168.19.1 255.255.255.0
+ no shutdown
+ exit
+ip routing
+interface Loopback0
+ ip address 10.255.1.7 255.255.255.255
+interface Ethernet0/0
+ no switchport
+ ip address 10.14.2.2 255.255.255.252
+ no shutdown
+ exit
+router ospf 14
+ router-id 10.255.1.7
+ network 10.255.1.7 0.0.0.0 area 2
+ network 10.14.2.0 0.0.0.3 area 2
+ network 192.168.19.0 0.0.0.255 area 2
+ end
+write memory
 
+! ==================================================
+! MLS8 (Gedung Pusat Bandung - VLAN 20)
+! ==================================================
+enable
+configure terminal
+hostname MLS8
+ip domain-name telmat.net
+username admin password admin
+enable secret admin
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line con 0
+ logging synchronous
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+vlan 20
+ exit
+interface Ethernet1/0
+ switchport mode access
+ switchport access vlan 20
+ no shutdown
+interface Vlan20
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+ exit
+ip routing
+interface Loopback0
+ ip address 10.255.1.8 255.255.255.255
+interface Ethernet0/0
+ no switchport
+ ip address 10.14.2.6 255.255.255.252
+ no shutdown
+ exit
+router ospf 14
+ router-id 10.255.1.8
+ network 10.255.1.8 0.0.0.0 area 2
+ network 10.14.2.4 0.0.0.3 area 2
+ network 192.168.20.0 0.0.0.255 area 2
+ end
+write memory
 
-### Konfigurasi Tambahan (Perbaikan Stub Area)
-```
-! Perbaikan stub area pada Area 1
-no area 1 stub
-```
+# ==================================================
+# PC7 (VLAN 17)
+# ==================================================
+ip 192.168.17.10/24 192.168.17.1
+save
 
-### Konfigurasi Weight BGP (R1)
-```
-! Konfigurasi weight untuk mempengaruhi best path
-ip prefix-list VLAN19 permit 192.168.19.0/24
-ip prefix-list VLAN20 permit 192.168.20.0/24
+# ==================================================
+# PC8 (VLAN 18)
+# ==================================================
+ip 192.168.18.10/24 192.168.18.1
+save
 
-route-map SET_WEIGHT_VLAN19 permit 10
- match ip address prefix-list VLAN19
- set weight 300
+# ==================================================
+# PC9 (VLAN 19)
+# ==================================================
+ip 192.168.19.10/24 192.168.19.1
+ip dns 8.8.8.8
+save
 
-route-map SET_WEIGHT_VLAN20 permit 10
- match ip address prefix-list VLAN20
- set weight 300
-
-router bgp 65111
- neighbor 10.0.15.2 route-map SET_WEIGHT_VLAN19 in
- neighbor 10.0.19.2 route-map SET_WEIGHT_VLAN20 in
-```
+# ==================================================
+# PC10 (VLAN 20)
+# ==================================================
+ip 192.168.20.10/24 192.168.20.1
+ip dns 8.8.8.8
+save
